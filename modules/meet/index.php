@@ -81,7 +81,9 @@ function _moduleContent(&$smarty, $module_name)
     $smarty->assign("LANGUAGE", get_language());
 
     $action = (isset($_POST['action']) && is_string($_POST['action'])) ? $_POST['action'] : '';
-    if (isset($_GET['edittemplate']) && $bAdmin) {
+    // The editor posts back to ?edittemplate=1: only a GET opens it, Cancel
+    // and a successful save return to the input view (errors re-open it).
+    if (isset($_GET['edittemplate']) && $bAdmin && $action === '' && !isset($_POST['cancel'])) {
         $smarty->assign("videomode", "template");
     }
 

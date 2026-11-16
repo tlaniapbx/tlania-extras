@@ -401,6 +401,17 @@ section('template', function () {
     check('template: content escaped inside the textarea',
         strpos($html, '<script>alert(1)') === FALSE && strpos($html, '&lt;/textarea&gt;') !== FALSE);
     check('template: subject escaped in the value attribute', strpos($html, "value='O'Brien") === FALSE);
+
+    // the editor form posts back to ?edittemplate=1: Cancel and a successful
+    // save return to the input view (baseline behaviour)
+    list($html) = request('admin', 'POST', array('edittemplate' => '1'),
+        array('action' => 'savetemplate', 'cancel' => 'Cancel'));
+    check('template: Cancel returns to the input view', strpos($html, "name='emailcontent'") === FALSE
+        && substr_count($html, "name='meet_csrf'") == 2);
+    list($html) = request('admin', 'POST', array('edittemplate' => '1'),
+        array('action' => 'savetemplate', 'emailsubject' => 'Meet', 'emailcontent' => 'Join {LINK}'));
+    check('template: successful save returns to the input view', strpos($html, "name='emailcontent'") === FALSE
+        && substr_count($html, "name='meet_csrf'") == 2);
 });
 
 echo ($failures == 0) ? "ALL PASS\n" : "$failures FAILED\n";
