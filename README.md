@@ -13,7 +13,43 @@ It uses the [Asterisk©](http://www.asterisk.org/ "Asterisk Home Page") open sou
 Extras
 ----
 
-Extras for Issabel.
+Extras para Issabel. Contiene el módulo **Issabel Meet** (menú Extras → Issabel Meet): crea una
+sala de videoconferencia, envía las invitaciones por correo y muestra la sala dentro de la
+interfaz.
+
+### Dependencia de un servicio externo
+
+Las salas se alojan en **https://issabel.video** (basado en [MiroTalk](https://sfu.mirotalk.com/)),
+un servicio de terceros que este paquete no instala ni controla. El navegador del usuario carga
+la sala en un `iframe` desde ese dominio y los invitados entran por el enlace del correo. Sin
+acceso a Internet, o si el servicio deja de estar disponible, el módulo no puede abrir salas.
+El identificador de sala viaja en la URL: cualquiera que lo conozca puede entrar.
+
+Modernización (rama `modernization`)
+----
+
+Este fork porta el módulo a **AlmaLinux 10 + PHP 8.5 (Remi)**, junto con los forks `framework`,
+`firstboot`, `config_helpers`, `issabelPBX`, `pbx` y `system`.
+
+- **Empaquetado:** sin copias en `/tmp/new_module` ni instalador ejecutado como root (el antiguo
+  `setup/installer.php` estaba vacío). El `%post` solo registra el menú; `meet.db` la crea el
+  propio módulo. El RPM solo es dueño de `/var/www/html/modules/meet` y de su directorio en
+  `module_installer` (antes reclamaba `/var/www/html/*`). Requiere
+  `issabel-framework >= 5.0.0-7` y `php-pdo`; recomienda `postfix` y `php-mbstring`.
+- **Correo:** sin PHPMailer (no está empaquetado para EL10). Las invitaciones salen por
+  `/usr/sbin/sendmail -t -i`, lanzado sin shell, con cabeceras RFC 2047, igual que
+  `issabel-agenda`. Cada destinatario se valida; se aceptan como máximo 20 por envío
+  (`max_recipients` en `configs/default.conf.php`).
+- **PHP 8.5:** sin la excepción inexistente `FailedEventUpdateException`, identificadores de sala
+  con `random_int()`, consultas a `meet.db` con sentencias preparadas.
+- **Seguridad:** todas las acciones van por POST con un token CSRF de sesión; el identificador de
+  sala se valida con `^[A-Za-z0-9_-]{1,64}$` antes de llegar al `iframe` (antes había un XSS
+  reflejado); la salida de la plantilla se escapa; solo el grupo administrador puede ver y
+  guardar la plantilla del correo; los demás grupos solo crean salas, se unen e invitan dentro
+  del límite.
+
+**Pruebas:** `php tests/meet_test.php` (usa el checkout de `framework` vecino) y
+`bash tests/packaging_test.sh`.
 
 
 License

@@ -1,54 +1,62 @@
 <?php
+/* vim: set expandtab tabstop=4 softtabstop=4 shiftwidth=4:
+  Codificación: UTF-8
+  +----------------------------------------------------------------------+
+  | Issabel version 5.0                                                  |
+  | http://www.issabel.org                                               |
+  +----------------------------------------------------------------------+
+  | The contents of this file are subject to the General Public License  |
+  | (GPL) Version 2 (the "License"); you may not use this file except in |
+  | compliance with the License. You may obtain a copy of the License at |
+  | http://www.opensource.org/licenses/gpl-license.php                   |
+  +----------------------------------------------------------------------+
+*/
+
+/*
+ * Issabel Meet: video conferences hosted by the third-party service
+ * https://issabel.video (MiroTalk). The module creates a room id, mails the
+ * invitations through the local MTA and shows the room in an iframe.
+ *
+ * Every action is a POST carrying the session CSRF token. The email
+ * template can only be edited by members of the administrator group; the
+ * other groups may start, join and invite up to max_recipients addresses
+ * per request.
+ */
+
 require_once "libs/paloSantoForm.class.php";
 
 function _moduleContent(&$smarty, $module_name)
 {
-    //include module files
     require_once "modules/$module_name/configs/default.conf.php";
-    include_once "libs/paloSantoForm.class.php";
+    require_once "modules/$module_name/libs/meetMailer.class.php";
+    require_once "modules/$module_name/libs/meetSecurity.lib.php";
 
     load_language_module($module_name);
 
-    //global variables
     global $arrConf;
     global $arrConfModule;
-    $arrConf = array_merge($arrConf,$arrConfModule);
+    $arrConf = array_merge($arrConf, $arrConfModule);
 
-    //folder path for custom templates
     $base_dir = dirname($_SERVER['SCRIPT_FILENAME']);
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
-    // Create email template table for Issabel Meet
-    createTableIfNotExists($smarty);
-
-    // Connects to Database
     $pDB = new paloDB($arrConf['dsn_conn_database']);
+    $emailrow = meetLoadTemplate($pDB, $smarty);
+    $bAdmin = meetUserIsAdmin();
 
-    // Select email fields/content
-    $query = "SELECT * FROM emailconfig WHERE id=1";
-    $result = $pDB->fetchTable($query, true, array());
-    if(count($result)>0) {
-        $emailrow = $result[0];
-        $smarty->assign("emailsubject",   $emailrow['subject']);
-        $smarty->assign("emailcontent",   $emailrow['content']);
-    }
-
-    // Create random room id for new conference 
-    $mirotalk_room_id = "ISSABEL-".generateRandomString(20); 
-
-    // Smarty variables for template data
-    $sNombreUsuario = leerNombreUsuario();
-    $smarty->assign("roomid",    $mirotalk_room_id);
-    $smarty->assign("username",  $sNombreUsuario);
-    $smarty->assign("videomode", "input");
+    $smarty->assign("emailsubject", $emailrow['subject']);
+    $smarty->assign("emailcontent", $emailrow['content']);
+    $smarty->assign("roomid",       '');
+    $smarty->assign("videomode",    "input");
+    $smarty->assign("ISADMIN",      $bAdmin);
+    $smarty->assign("MEET_CSRF",    meetCsrfToken());
 
     // General translated strings
     $smarty->assign("SAVE",         _tr("Save"));
     $smarty->assign("CANCEL",       _tr("Cancel"));
     $smarty->assign("STARTCONF",    _tr("Start"));
     $smarty->assign("JOINCONF",     _tr("Join"));
-    $smarty->assign("CANCEL",       _tr("Cancel"));
     $smarty->assign("JOINEXISTING", _tr("Join existing Video Conference"));
     $smarty->assign("STARTNEW",     _tr("Start new Video Conference"));
     $smarty->assign("CONFEMAIL",    _tr("Email Template Configuration"));
@@ -57,7 +65,7 @@ function _moduleContent(&$smarty, $module_name)
     $smarty->assign("CONTENT",      _tr("Content"));
 
     $arrFormElements = array("invite"  => array( "LABEL"                => _tr("Send invitation emails to"),
-                                                 "REQUIRED"               => "yes",
+                                                 "REQUIRED"               => "no",
                                                  "INPUT_TYPE"             => "TEXTAREA",
                                                  "VALIDATION_TYPE"        => "text",
                                                  "INPUT_EXTRA_PARAM"      => array("class"=>'col-md-6',"id"=>'invite'),
@@ -69,148 +77,168 @@ function _moduleContent(&$smarty, $module_name)
                                                  "VALIDATION_TYPE"        => "text",
                                                  "VALIDATION_EXTRA_PARAM" => "")
     );
-
     $oForm = new paloForm($smarty, $arrFormElements);
+    $smarty->assign("LANGUAGE", get_language());
 
-    $lang = get_language();
-    $smarty->assign("LANGUAGE",$lang);
-
-    if(isset($_GET['edittemplate'])) {
-        $smarty->assign("videomode","template");
+    $action = (isset($_POST['action']) && is_string($_POST['action'])) ? $_POST['action'] : '';
+    if (isset($_GET['edittemplate']) && $bAdmin) {
+        $smarty->assign("videomode", "template");
     }
 
-    if(isset($_POST['cancel'])) {
-        $smarty->assign("videomode","input");
-    } else {
-
-        if(isset($_POST['action'])) {
-            if($_POST['action']=='create') {
-                $emails = preg_split('/[\ \n\,]+/',$_POST['invite']);
-                invite_via_email($emails,$emailrow,$mirotalk_room_id);
+    if ($action !== '' && !isset($_POST['cancel'])) {
+        if (!meetPostRequestValid()) {
+            meetShowMessage($smarty, _tr('Error'), _tr('The form has expired, please try again'));
+        } elseif ($action == 'create') {
+            meetActionCreate($smarty, $emailrow,
+                isset($_POST['invite']) ? $_POST['invite'] : '',
+                isset($arrConf['max_recipients']) ? (int)$arrConf['max_recipients'] : MEET_MAX_RECIPIENTS);
+        } elseif ($action == 'join') {
+            $roomid = (isset($_POST['join']) && is_string($_POST['join'])) ? trim($_POST['join']) : '';
+            if (meetValidRoomId($roomid)) {
+                $smarty->assign("roomid", $roomid);
                 $smarty->assign("videomode", "video");
-            } else if($_POST['action']=='join') {
-                $smarty->assign("videomode", "video");
-                $mirotalk_room_id = $_POST['join'];
-                $smarty->assign("roomid", $mirotalk_room_id);
-            } else if($_POST['action']=='savetemplate') {
-                $query = "UPDATE emailconfig SET subject=?,content=? WHERE id=1";
-                $arrParam = array($_POST['emailsubject'],$_POST['emailcontent']);
-                $result = $pDB->genQuery($query,$arrParam);
-
-                if( $result == FALSE ) {
-                    $smarty->assign("mb_title",   _tr('Error').":");
-                    $smarty->assign("mb_message", $pDB->errMsg);
-                } else {
-                    $smarty->assign("mb_title",   _tr('MESSAGE').":");
-                    $smarty->assign("mb_message", _tr("Successfuly updated!"));
-                }           
-
-                $smarty->assign("videomode","input");
+            } else {
+                meetShowMessage($smarty, _tr('Error'),
+                    _tr('Invalid Conference ID: use only letters, digits, - and _ (64 at most)'));
+            }
+        } elseif ($action == 'savetemplate') {
+            if (!$bAdmin) {
+                meetShowMessage($smarty, _tr('Error'), _tr('Only administrators can edit the email template'));
+            } else {
+                meetActionSaveTemplate($smarty, $pDB);
             }
         }
     }
 
-    $contenidoModulo=$oForm->fetchForm("$local_templates_dir/new.tpl", _tr("New Video Conference"),$_POST);
-    
-    return $contenidoModulo;
+    return $oForm->fetchForm("$local_templates_dir/new.tpl", _tr("New Video Conference"), $_POST);
 }
 
-function generateRandomString($length = 10) {
-    $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    $charactersLength = strlen($characters);
-    $randomString = '';
-    for ($i = 0; $i < $length; $i++) {
-        $randomString .= $characters[rand(0, $charactersLength - 1)];
+/* The framework theme prints mb_title and mb_message unescaped. */
+function meetShowMessage($smarty, $title, $message)
+{
+    $smarty->assign("mb_title",   htmlspecialchars($title.":", ENT_QUOTES, 'UTF-8'));
+    $smarty->assign("mb_message", htmlspecialchars((string)$message, ENT_QUOTES, 'UTF-8'));
+}
+
+/* Start a new room and mail the invitations (at most $maxRecipients). */
+function meetActionCreate($smarty, $emailrow, $inviteText, $maxRecipients)
+{
+    if ($maxRecipients < 1) $maxRecipients = MEET_MAX_RECIPIENTS;
+    $recipients = meetParseRecipients(is_string($inviteText) ? $inviteText : '');
+    if (count($recipients['valid']) > $maxRecipients) {
+        meetShowMessage($smarty, _tr('Error'),
+            sprintf(_tr('Too many recipients: at most %d per invitation'), $maxRecipients));
+        return;
     }
-    return $randomString;
-}
 
-// Procedimiento para leer el nombre del usuario a partir del ACL
-function leerNombreUsuario() {
-        global $arrConf;
-        $pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
-        $pACL = new paloACL($pDB_acl);
-        $userid = $pACL->getIdUser($_SESSION['issabel_user']);
-        $tuplaUser = $pACL->getUsers($userid);
-        if (count($tuplaUser) < 1) {
-            throw new FailedEventUpdateException(_tr('Invalid user'));
-        }
-        return $tuplaUser[0][1];
-}
+    $roomid = meetNewRoomId();
+    $smarty->assign("roomid", $roomid);
+    $smarty->assign("videomode", "video");
 
-function invite_via_email($to,$emailrow,$roomid) {
-
-    require_once 'PHPMailer/class.phpmailer.php';
-
-    $msg   = $emailrow['content'];
-    $sTema = $emailrow['subject'];
-
-    $link = "https://issabel.video/$roomid";
-
-    // Variable substitution for mail body and subject
-    $msg   = preg_replace("/{LINK}/",   $link,   $msg);
-    $msg   = preg_replace("/{ROOMID}/", $roomid, $msg);
-    $sTema = preg_replace("/{LINK}/",   $link,   $sTema);
-    $sTema = preg_replace("/{ROOMID}/", $roomid, $sTema);
-
-    $sNombreUsuario = leerNombreUsuario();
-    $sHostname = trim(file_get_contents("/proc/sys/kernel/hostname")); // TODO: mejorar petición de nombre de host
-    $sRemitente = 'noreply@'.$sHostname;
-    $sContenidoCorreo = $msg;
-
-    $oMail = new PHPMailer();
-    $oMail->CharSet = 'UTF-8';
-    $oMail->Host = 'localhost';
-    $oMail->Body = $sContenidoCorreo;
-    $oMail->IsHTML(true); // Correo HTML
-    $oMail->WordWrap = 50;
-    $oMail->From     = $sRemitente;
-    $oMail->FromName = $sNombreUsuario;
-
-    // Depende de carga de idiomas hecha por _generarContenidoCorreoEvento()
-    $oMail->Subject = $sTema;
-
-    foreach ($to as $sDireccionEmail) {
-        $sNombre = '';
-        $sEmail = $sDireccionEmail;
-        $regs = NULL;
-        if (preg_match('/"?(.*?)"?\s*<(\S+)>/', $sDireccionEmail, $regs)) {
-            $sNombre = $regs[1];
-            $sEmail = $regs[2];
-        }
-        if ($oMail->ValidateAddress($sEmail)) {
-            $oMail->ClearAddresses();
-            $oMail->AddAddress($sEmail, $sNombre);
-            $oMail->Send();
-        }
+    $failed = meetInviteViaEmail($recipients['valid'], $emailrow, $roomid);
+    $problems = array_merge($recipients['invalid'], $failed);
+    if (count($problems) > 0) {
+        meetShowMessage($smarty, _tr('Error'),
+            _tr('The invitation could not be sent to').' '.implode(', ', $problems));
     }
 }
 
-function createTableIfNotExists(&$smarty) {
+/* Update the template (administrators only, checked by the caller). */
+function meetActionSaveTemplate($smarty, $pDB)
+{
+    $subject = (isset($_POST['emailsubject']) && is_string($_POST['emailsubject'])) ? trim($_POST['emailsubject']) : '';
+    $content = (isset($_POST['emailcontent']) && is_string($_POST['emailcontent'])) ? $_POST['emailcontent'] : '';
+    if ($subject === '' || strlen($subject) > 255) {
+        meetShowMessage($smarty, _tr('Error'), _tr('The subject must have between 1 and 255 characters'));
+        $smarty->assign("videomode", "template");
+        return;
+    }
+    $result = $pDB->genQuery("UPDATE emailconfig SET subject = ?, content = ? WHERE id = 1",
+        array($subject, $content));
+    if ($result == FALSE) {
+        meetShowMessage($smarty, _tr('Error'), $pDB->errMsg);
+        $smarty->assign("videomode", "template");
+        return;
+    }
+    $smarty->assign("emailsubject", $subject);
+    $smarty->assign("emailcontent", $content);
+    meetShowMessage($smarty, _tr('MESSAGE'), _tr("Successfuly updated!"));
+}
 
+/* TRUE when the logged-in user belongs to the administrator group. */
+function meetUserIsAdmin()
+{
     global $arrConf;
-    global $arrConfModule;
-    $arrConf = array_merge($arrConf,$arrConfModule);
-
-    //conexion resource
-    $pDB = new paloDB($arrConf['dsn_conn_database']);
-
-    $query = "SELECT name FROM sqlite_master WHERE type='table' AND name='emailconfig'";
-    $result = $pDB->fetchTable($query, true, array());
-    if(count($result)==0) {
-        // Debo crear la tabla
-        $query = "CREATE TABLE emailconfig (id integer primary key, subject varchar(255) not null, content text)";
-        $result = $pDB->genQuery($query,array());
-
-        if( $result == false ){
-            $smarty->assign("mb_title",   _tr('Error').":");
-            $smarty->assign("mb_message", $pDB->errMsg);
-            return false;
-        }
-        $msg   = "Howdy!<br/><br/>You have been invited to a Video Conference, please <a href='{LINK}'>click here</a> to join or go to http://issabel.video and enter the Room ID {ROOMID}";
-        $msg   = str_replace("'","''",$msg);
-        
-        $query = "INSERT INTO emailconfig (subject,content) VALUES ('Issabel Meet Invitation','$msg')";
-        $result = $pDB->genQuery($query,array());
-    }
+    if (!isset($_SESSION['issabel_user']) || !is_string($_SESSION['issabel_user'])) return FALSE;
+    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pACL = new paloACL($pDBACL);
+    $r = $pACL->isUserAdministratorGroup($_SESSION['issabel_user']);
+    return !($r === FALSE || is_null($r));
 }
+
+/* Display name of the logged-in user for the From header. */
+function meetUserName()
+{
+    global $arrConf;
+    $sUser = (isset($_SESSION['issabel_user']) && is_string($_SESSION['issabel_user'])) ? $_SESSION['issabel_user'] : '';
+    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pACL = new paloACL($pDBACL);
+    $userid = $pACL->getIdUser($sUser);
+    $tuplaUser = ($userid !== FALSE && !is_null($userid)) ? $pACL->getUsers($userid) : NULL;
+    if (is_array($tuplaUser) && count($tuplaUser) > 0) {
+        if (isset($tuplaUser[0][2]) && trim((string)$tuplaUser[0][2]) !== '') return (string)$tuplaUser[0][2];
+        if (isset($tuplaUser[0][1])) return (string)$tuplaUser[0][1];
+    }
+    return $sUser;
+}
+
+/**
+ * Mail the invitation to every address in $to. Returns the addresses whose
+ * message was not accepted by sendmail.
+ */
+function meetInviteViaEmail(array $to, $emailrow, $roomid)
+{
+    if (count($to) == 0 || !meetValidRoomId($roomid)) return $to;
+
+    $link = "https://issabel.video/".rawurlencode($roomid);
+    $vars = array('{LINK}' => $link, '{ROOMID}' => $roomid);
+    // the body is HTML written by an administrator; the values are escaped
+    $msg = strtr((string)$emailrow['content'],
+        array_map(function ($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }, $vars));
+    $subject = strtr((string)$emailrow['subject'], $vars);
+
+    $hostname = gethostname();
+    $from = meetMailSender(is_string($hostname) ? $hostname : 'localhost');
+    $fromName = meetUserName();
+
+    $failed = array();
+    foreach ($to as $email) {
+        $oMail = new MeetMailer();
+        if (!$oMail->send($from, $fromName, $email, $subject, $msg)) $failed[] = $email;
+    }
+    return $failed;
+}
+
+/* Template row (creates the table and the default row when missing). */
+function meetLoadTemplate($pDB, $smarty)
+{
+    $default = array(
+        'subject' => 'Issabel Meet Invitation',
+        'content' => "Howdy!<br/><br/>You have been invited to a Video Conference, please ".
+            "<a href='{LINK}'>click here</a> to join or go to https://issabel.video and enter the Room ID {ROOMID}",
+    );
+    $r = $pDB->genQuery("CREATE TABLE IF NOT EXISTS emailconfig ".
+        "(id integer primary key, subject varchar(255) not null, content text)", array());
+    if ($r == FALSE) {
+        meetShowMessage($smarty, _tr('Error'), $pDB->errMsg);
+        return $default;
+    }
+    $row = $pDB->getFirstRowQuery("SELECT subject, content FROM emailconfig WHERE id = ?", TRUE, array(1));
+    if (is_array($row) && isset($row['subject'])) {
+        return array('subject' => (string)$row['subject'], 'content' => (string)$row['content']);
+    }
+    $pDB->genQuery("INSERT INTO emailconfig (id, subject, content) VALUES (?, ?, ?)",
+        array(1, $default['subject'], $default['content']));
+    return $default;
+}
+?>

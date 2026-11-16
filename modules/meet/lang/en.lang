@@ -32,5 +32,14 @@ $arrLangModule=array(
 "Content"=>"Content",
 "Save"=>"Save",
 "Cancel"=>"Cancel",
+"Error"=>"Error",
+"The form has expired, please try again"=>"The form has expired, please try again",
+"Invalid Conference ID: use only letters, digits, - and _ (64 at most)"=>"Invalid Conference ID: use only letters, digits, - and _ (64 at most)",
+"Only administrators can edit the email template"=>"Only administrators can edit the email template",
+"Too many recipients: at most %d per invitation"=>"Too many recipients: at most %d per invitation",
+"The invitation could not be sent to"=>"The invitation could not be sent to",
+"The subject must have between 1 and 255 characters"=>"The subject must have between 1 and 255 characters",
+"Successfuly updated!"=>"Successfully updated!",
+"New Video Conference"=>"New Video Conference",
 );
 ?>
