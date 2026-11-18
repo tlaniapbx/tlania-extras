@@ -47,7 +47,7 @@ refute "spec: no chown in scriptlets" grep -Eq '(^|[[:space:]])chown[[:space:]]'
 refute "spec: no unescaped rpm query tags in scriptlets" grep -Eq "[^%]%\{(VERSION|RELEASE|NAME)\}" <<<"$SCRIPTS"
 check "spec: %post runs issabel-menumerge on menu.xml" grep -Eq 'issabel-menumerge "\$pathModule/menu.xml"' <<<"$SCRIPTS"
 check "spec: %preun removes the menus only on erase" grep -Eq 'issabel-menuremove "%\{modname\}"' <<<"$SCRIPTS"
-check "spec: Release 2" grep -Eq '^Release:[[:space:]]*2$' "$SPEC"
+check "spec: Release 3" grep -Eq '^Release:[[:space:]]*3$' "$SPEC"
 check "spec: changelog entry for 5.0.0-2" grep -Eq '^\* .* - 5\.0\.0-2$' "$SPEC"
 
 # --- spec: %files ---

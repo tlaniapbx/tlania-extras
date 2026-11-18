@@ -3,7 +3,7 @@
 Summary: Issabel Extras
 Name: issabel-extras
 Version: 5.0.0
-Release: 2
+Release: 3
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -60,6 +60,10 @@ fi
 /usr/share/issabel/module_installer/%{name}-%{version}-%{release}
 
 %changelog
+* Wed Nov 18 2026 Issabel modernization <noreply@issabel.invalid> - 5.0.0-3
+- jQuery 3: meet jQuery-TE binds with .on() instead of .click()/.hover()
+  (no jquery-migrate warning).
+
 * Mon Nov 16 2026 Issabel modernization <noreply@issabel.invalid> - 5.0.0-2
 - Port to AlmaLinux 10 and PHP 8.5: no php-PHPMailer (invitations through
   sendmail -t -i with RFC 2047 headers), no /tmp/new_module copy nor
