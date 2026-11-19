@@ -325,6 +325,36 @@ section('create', function () {
     check('create: reported entries are escaped in the message box', strpos(message_of($s), '<img') === FALSE, message_of($s));
 });
 
+/* Any user may send invitations through the PBX mail server: at most
+ * MEET_MAX_PER_HOUR recipients per user and hour, counted in the module
+ * database (a new session does not reset it). */
+section('rate limit', function () {
+    $pdo = new PDO('sqlite:'.$GLOBALS['scratch'].'/meet.db');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS meet_invitations (user varchar(100), sent_at integer, recipients integer)');
+    $pdo->exec('DELETE FROM meet_invitations');
+    $batch = array();
+    for ($i = 0; $i < 20; $i++) $batch[] = "rl$i@example.com";
+    $sent = 0;
+    for ($k = 0; $k < 5; $k++) {
+        mail_reset();
+        request('alice', 'POST', array(), array('action' => 'create', 'invite' => implode(',', $batch)));
+        $sent += count(sent_messages());
+    }
+    check('rate limit: 5 batches of 20 (100 recipients) in one hour are sent', $sent == 100, "sent $sent");
+    mail_reset();
+    list($html, $s) = request('alice', 'POST', array(), array('action' => 'create', 'invite' => 'one-more@example.com'));
+    check('rate limit: the 101st recipient in the hour is refused', count(sent_messages()) == 0
+        && strpos(message_of($s), 'invitation') !== FALSE, message_of($s));
+    $GLOBALS['acl_users']['dave'] = array(3, 'dave', 'Dave', '103');
+    mail_reset();
+    request('dave', 'POST', array(), array('action' => 'create', 'invite' => 'other@example.com'));
+    check('rate limit: counted per user (another user still sends)', count(sent_messages()) == 1);
+    $pdo->exec("UPDATE meet_invitations SET sent_at = sent_at - 3700 WHERE user = 'alice'");
+    mail_reset();
+    request('alice', 'POST', array(), array('action' => 'create', 'invite' => 'later@example.com'));
+    check('rate limit: an hour later the user sends again', count(sent_messages()) == 1);
+});
+
 section('header injection', function () {
     // admin's display name carries CR/LF; the subject too
     $pdo = new PDO('sqlite:'.$GLOBALS['scratch'].'/meet.db');

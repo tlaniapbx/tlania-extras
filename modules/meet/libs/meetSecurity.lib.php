@@ -20,6 +20,8 @@
 if (!defined('MEET_CSRF_KEY')) define('MEET_CSRF_KEY', 'meet_csrf');
 // Recipients accepted in one request when the module configuration sets none.
 if (!defined('MEET_MAX_RECIPIENTS')) define('MEET_MAX_RECIPIENTS', 20);
+// Recipients a user may invite per hour (the PBX mail server sends them)
+if (!defined('MEET_MAX_PER_HOUR')) define('MEET_MAX_PER_HOUR', 100);
 
 /* Per-session token that every POST action must send back. */
 function meetCsrfToken()

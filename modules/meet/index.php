@@ -93,7 +93,8 @@ function _moduleContent(&$smarty, $module_name)
         } elseif ($action == 'create') {
             meetActionCreate($smarty, $emailrow,
                 isset($_POST['invite']) ? $_POST['invite'] : '',
-                isset($arrConf['max_recipients']) ? (int)$arrConf['max_recipients'] : MEET_MAX_RECIPIENTS);
+                isset($arrConf['max_recipients']) ? (int)$arrConf['max_recipients'] : MEET_MAX_RECIPIENTS,
+                $pDB, (string)$_SESSION['issabel_user']);
         } elseif ($action == 'join') {
             $roomid = (isset($_POST['join']) && is_string($_POST['join'])) ? trim($_POST['join']) : '';
             if (meetValidRoomId($roomid)) {
@@ -123,13 +124,18 @@ function meetShowMessage($smarty, $title, $message)
 }
 
 /* Start a new room and mail the invitations (at most $maxRecipients). */
-function meetActionCreate($smarty, $emailrow, $inviteText, $maxRecipients)
+function meetActionCreate($smarty, $emailrow, $inviteText, $maxRecipients, $pDB, $user)
 {
     if ($maxRecipients < 1) $maxRecipients = MEET_MAX_RECIPIENTS;
     $recipients = meetParseRecipients(is_string($inviteText) ? $inviteText : '');
     if (count($recipients['valid']) > $maxRecipients) {
         meetShowMessage($smarty, _tr('Error'),
             sprintf(_tr('Too many recipients: at most %d per invitation'), $maxRecipients));
+        return;
+    }
+    if (count($recipients['valid']) > 0 && !meetRateAllowed($pDB, $user, count($recipients['valid']))) {
+        meetShowMessage($smarty, _tr('Error'),
+            sprintf(_tr('Too many invitations: at most %d recipients per hour'), MEET_MAX_PER_HOUR));
         return;
     }
 
@@ -143,6 +149,24 @@ function meetActionCreate($smarty, $emailrow, $inviteText, $maxRecipients)
         meetShowMessage($smarty, _tr('Error'),
             _tr('The invitation could not be sent to').' '.implode(', ', $problems));
     }
+}
+
+/* Records $n recipients for $user unless that would exceed MEET_MAX_PER_HOUR
+ * in the last hour (kept in the module database, so a new session does not
+ * reset it). FALSE when refused or on a database error. */
+function meetRateAllowed($pDB, $user, $n)
+{
+    if (!$pDB->genQuery('CREATE TABLE IF NOT EXISTS meet_invitations '.
+            '(user varchar(100) not null, sent_at integer not null, recipients integer not null)', array()))
+        return FALSE;
+    $now = time();
+    $pDB->genQuery('DELETE FROM meet_invitations WHERE sent_at < ?', array($now - 3600));
+    $row = $pDB->getFirstRowQuery('SELECT COALESCE(SUM(recipients), 0) AS n FROM meet_invitations '.
+        'WHERE user = ? AND sent_at >= ?', TRUE, array($user, $now - 3600));
+    if (!is_array($row) || !isset($row['n'])) return FALSE;
+    if ((int)$row['n'] + $n > MEET_MAX_PER_HOUR) return FALSE;
+    return (bool)$pDB->genQuery('INSERT INTO meet_invitations (user, sent_at, recipients) VALUES (?, ?, ?)',
+        array($user, $now, $n));
 }
 
 /* Update the template (administrators only, checked by the caller). */

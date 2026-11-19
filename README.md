@@ -70,3 +70,4 @@ GPLv2 or Later
 >You should have received a copy of the GNU General Public License
 >along with this program; if not, write to the Free Software
 >Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+- Meet: como máximo 100 destinatarios de invitación por usuario y por hora (contados en la base del módulo); antes cualquier usuario podía enviar correos sin límite a través de la central.

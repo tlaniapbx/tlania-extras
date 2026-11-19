@@ -37,6 +37,7 @@ $arrLangModule=array(
 "Invalid Conference ID: use only letters, digits, - and _ (64 at most)"=>"ID de conferencia inválido: use solo letras, dígitos, - y _ (64 como máximo)",
 "Only administrators can edit the email template"=>"Solo los administradores pueden modificar la plantilla de correo",
 "Too many recipients: at most %d per invitation"=>"Demasiados destinatarios: como máximo %d por invitación",
+"Too many invitations: at most %d recipients per hour"=>"Demasiadas invitaciones: como máximo %d destinatarios por hora",
 "The invitation could not be sent to"=>"No se pudo enviar la invitación a",
 "The subject must have between 1 and 255 characters"=>"El asunto debe tener entre 1 y 255 caracteres",
 "Successfuly updated!"=>"¡Actualizado correctamente!",
