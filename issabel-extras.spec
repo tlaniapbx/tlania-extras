@@ -12,13 +12,13 @@ BuildArch: noarch
 # %%post: issabel-menumerge; %%preun: issabel-menuremove
 Requires(post): issabel-framework >= 5.0.0-7
 Requires(preun): issabel-framework >= 5.0.0-7
-# Smarty 5 (escape modifier), paloDB over PDO, PHP 8.5 framework
+# Smarty 5 (modificador escape), paloDB sobre PDO, framework PHP 8.5
 Requires: issabel-framework >= 5.0.0-7
-# meet.db in SQLite (paloDB over PDO)
+# meet.db en SQLite (paloDB sobre PDO)
 Requires: php-pdo
-# RFC 2047 headers in the invitation mails (a base64 fallback exists)
+# cabeceras RFC 2047 en los correos de invitación (existe un respaldo base64)
 Recommends: php-mbstring
-# invitation mails go through /usr/sbin/sendmail -t -i (no PHPMailer)
+# los correos de invitación pasan por /usr/sbin/sendmail -t -i (sin PHPMailer)
 Recommends: postfix
 
 %description
@@ -31,18 +31,18 @@ https://issabel.video service (third party) with email invitations.
 %install
 rm -rf %{buildroot}
 
-# Web module
+# Módulo web
 mkdir -p %{buildroot}/var/www/html/modules/
 mv modules/meet %{buildroot}/var/www/html/modules/
 
-# Data the %%post scriptlet needs (menu.xml)
+# Datos que necesita el scriptlet %%post (menu.xml)
 mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
 mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
 
 %post
 pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
 
-# Add the module to Issabel menus (meet.db is created by the module itself).
+# Agregar el módulo a los menús de Issabel (meet.db la crea el propio módulo).
 issabel-menumerge "$pathModule/menu.xml"
 
 %clean

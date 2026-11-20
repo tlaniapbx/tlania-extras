@@ -13,14 +13,14 @@
 */
 
 /*
- * Issabel Meet: video conferences hosted by the third-party service
- * https://issabel.video (MiroTalk). The module creates a room id, mails the
- * invitations through the local MTA and shows the room in an iframe.
+ * Issabel Meet: videoconferencias alojadas por el servicio de terceros
+ * https://issabel.video (MiroTalk). El módulo crea un id de sala, envía las
+ * invitaciones por correo mediante el MTA local y muestra la sala en un iframe.
  *
- * Every action is a POST carrying the session CSRF token. The email
- * template can only be edited by members of the administrator group; the
- * other groups may start, join and invite up to max_recipients addresses
- * per request.
+ * Toda acción es un POST que lleva el token CSRF de sesión. La plantilla de
+ * correo solo pueden editarla los miembros del grupo administrator; los
+ * demás grupos pueden iniciar, unirse e invitar hasta max_recipients direcciones
+ * por petición.
  */
 
 require_once "libs/paloSantoForm.class.php";
@@ -52,7 +52,7 @@ function _moduleContent(&$smarty, $module_name)
     $smarty->assign("ISADMIN",      $bAdmin);
     $smarty->assign("MEET_CSRF",    meetCsrfToken());
 
-    // General translated strings
+    // Cadenas generales traducidas
     $smarty->assign("SAVE",         _tr("Save"));
     $smarty->assign("CANCEL",       _tr("Cancel"));
     $smarty->assign("STARTCONF",    _tr("Start"));
@@ -81,8 +81,8 @@ function _moduleContent(&$smarty, $module_name)
     $smarty->assign("LANGUAGE", get_language());
 
     $action = (isset($_POST['action']) && is_string($_POST['action'])) ? $_POST['action'] : '';
-    // The editor posts back to ?edittemplate=1: only a GET opens it, Cancel
-    // and a successful save return to the input view (errors re-open it).
+    // El editor reenvía a ?edittemplate=1: solo un GET lo abre, Cancel
+    // y un guardado exitoso regresan a la vista de entrada (los errores lo reabren).
     if (isset($_GET['edittemplate']) && $bAdmin && $action === '' && !isset($_POST['cancel'])) {
         $smarty->assign("videomode", "template");
     }
@@ -116,14 +116,14 @@ function _moduleContent(&$smarty, $module_name)
     return $oForm->fetchForm("$local_templates_dir/new.tpl", _tr("New Video Conference"), $_POST);
 }
 
-/* The framework theme prints mb_title and mb_message unescaped. */
+/* El tema del framework imprime mb_title y mb_message sin escapar. */
 function meetShowMessage($smarty, $title, $message)
 {
     $smarty->assign("mb_title",   htmlspecialchars($title.":", ENT_QUOTES, 'UTF-8'));
     $smarty->assign("mb_message", htmlspecialchars((string)$message, ENT_QUOTES, 'UTF-8'));
 }
 
-/* Start a new room and mail the invitations (at most $maxRecipients). */
+/* Inicia una nueva sala y envía las invitaciones por correo (como máximo $maxRecipients). */
 function meetActionCreate($smarty, $emailrow, $inviteText, $maxRecipients, $pDB, $user)
 {
     if ($maxRecipients < 1) $maxRecipients = MEET_MAX_RECIPIENTS;
@@ -151,9 +151,9 @@ function meetActionCreate($smarty, $emailrow, $inviteText, $maxRecipients, $pDB,
     }
 }
 
-/* Records $n recipients for $user unless that would exceed MEET_MAX_PER_HOUR
- * in the last hour (kept in the module database, so a new session does not
- * reset it). FALSE when refused or on a database error. */
+/* Registra $n destinatarios para $user a menos que eso exceda MEET_MAX_PER_HOUR
+ * en la última hora (se guarda en la base de datos del módulo, por lo que una nueva sesión no
+ * lo reinicia). FALSE cuando se rechaza o ante un error de base de datos. */
 function meetRateAllowed($pDB, $user, $n)
 {
     if (!$pDB->genQuery('CREATE TABLE IF NOT EXISTS meet_invitations '.
@@ -169,7 +169,7 @@ function meetRateAllowed($pDB, $user, $n)
         array($user, $now, $n));
 }
 
-/* Update the template (administrators only, checked by the caller). */
+/* Actualiza la plantilla (solo administradores, verificado por el llamador). */
 function meetActionSaveTemplate($smarty, $pDB)
 {
     $subject = (isset($_POST['emailsubject']) && is_string($_POST['emailsubject'])) ? trim($_POST['emailsubject']) : '';
@@ -191,7 +191,7 @@ function meetActionSaveTemplate($smarty, $pDB)
     meetShowMessage($smarty, _tr('MESSAGE'), _tr("Successfuly updated!"));
 }
 
-/* TRUE when the logged-in user belongs to the administrator group. */
+/* TRUE cuando el usuario autenticado pertenece al grupo administrator. */
 function meetUserIsAdmin()
 {
     global $arrConf;
@@ -202,7 +202,7 @@ function meetUserIsAdmin()
     return !($r === FALSE || is_null($r));
 }
 
-/* Display name of the logged-in user for the From header. */
+/* Nombre visible del usuario autenticado para la cabecera From. */
 function meetUserName()
 {
     global $arrConf;
@@ -219,8 +219,8 @@ function meetUserName()
 }
 
 /**
- * Mail the invitation to every address in $to. Returns the addresses whose
- * message was not accepted by sendmail.
+ * Envía la invitación por correo a cada dirección de $to. Devuelve las direcciones cuyo
+ * mensaje no fue aceptado por sendmail.
  */
 function meetInviteViaEmail(array $to, $emailrow, $roomid)
 {
@@ -228,7 +228,7 @@ function meetInviteViaEmail(array $to, $emailrow, $roomid)
 
     $link = "https://issabel.video/".rawurlencode($roomid);
     $vars = array('{LINK}' => $link, '{ROOMID}' => $roomid);
-    // the body is HTML written by an administrator; the values are escaped
+    // el cuerpo es HTML escrito por un administrador; los valores se escapan
     $msg = strtr((string)$emailrow['content'],
         array_map(function ($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }, $vars));
     $subject = strtr((string)$emailrow['subject'], $vars);
@@ -245,7 +245,7 @@ function meetInviteViaEmail(array $to, $emailrow, $roomid)
     return $failed;
 }
 
-/* Template row (creates the table and the default row when missing). */
+/* Fila de la plantilla (crea la tabla y la fila por defecto cuando faltan). */
 function meetLoadTemplate($pDB, $smarty)
 {
     $default = array(

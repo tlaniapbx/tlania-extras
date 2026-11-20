@@ -1,33 +1,33 @@
 <?php
 /*
- * Regression test for the Issabel Meet module (issabel-extras) on PHP 8.5
- * and EL10.
+ * Prueba de regresión del módulo Issabel Meet (issabel-extras) en PHP 8.5
+ * y EL10.
  *
  * Covered:
- *  - Room id: a joined id outside ^[A-Za-z0-9_-]{1,64}$ never reaches the
- *    issabel.video iframe (reflected XSS), generated ids match it.
- *  - CSRF: every action needs POST and the session token (no mail, no join,
- *    no template change without it).
- *  - Invitations: sent through the sendmail argv (no PHPMailer), recipients
- *    validated, deduplicated and capped per request, no header injection
- *    from the subject, the sender name or the recipient list.
- *  - Template: only the administrator group can open or save it; saved with
- *    prepared statements; escaped in the textarea.
- *  - A user missing from the ACL does not raise the undefined
+ *  - Id de sala: un id unido que no cumpla ^[A-Za-z0-9_-]{1,64}$ nunca llega al
+ *    iframe de issabel.video (XSS reflejado), los ids generados sí lo cumplen.
+ *  - CSRF: toda acción necesita POST y el token de sesión (sin correo, sin unirse,
+ *    sin cambio de plantilla sin él).
+ *  - Invitaciones: enviadas mediante el argv de sendmail (sin PHPMailer), destinatarios
+ *    validados, deduplicados y limitados por petición, sin inyección de cabeceras
+ *    desde el asunto, el nombre del remitente ni la lista de destinatarios.
+ *  - Plantilla: solo el grupo administrator puede abrirla o guardarla; guardada con
+ *    sentencias preparadas; escapada en el textarea.
+ *  - Un usuario ausente de la ACL no provoca la excepción no definida
  *    FailedEventUpdateException.
- *  - E_ALL: no warnings, notices or deprecations from the module.
+ *  - E_ALL: sin advertencias, avisos ni deprecaciones del módulo.
  *
- * The module runs through its real _moduleContent() with the framework's
- * paloDB, paloForm, misc.lib and IssabelSmarty (Smarty 5) from the framework
- * checkout next to this repository; paloACL is a fake and sendmail is a
- * shell command writing to a scratch file.
+ * El módulo se ejecuta mediante su _moduleContent() real con paloDB, paloForm, misc.lib
+ * e IssabelSmarty (Smarty 5) del framework, tomados de la copia del framework
+ * junto a este repositorio; paloACL es una simulación y sendmail es un
+ * comando de shell que escribe en un archivo temporal.
  *
- * Usage: php tests/meet_test.php
- *        EXTRAS_REPO=<other checkout> php tests/meet_test.php   (test another tree)
- *        EXTRAS_FRAMEWORK=<framework html dir> php tests/meet_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
- * Scratch files live in a fresh directory under the system temp dir and are
- * removed at exit.
+ * Uso: php tests/meet_test.php
+ *        EXTRAS_REPO=<otra copia> php tests/meet_test.php   (probar otro árbol)
+ *        EXTRAS_FRAMEWORK=<directorio html del framework> php tests/meet_test.php
+ * Imprime una línea PASS/FAIL por aserción; termina con 1 cuando alguna aserción falla.
+ * Los archivos temporales viven en un directorio nuevo bajo el directorio temporal del sistema y se
+ * eliminan al salir.
  */
 
 error_reporting(E_ALL);
@@ -52,7 +52,7 @@ function check($name, $ok, $detail = '')
     if (!$ok) $failures++;
 }
 
-/* Run one group of checks; an uncaught error fails the group, not the run. */
+/* Ejecuta un grupo de verificaciones; un error no capturado hace fallar el grupo, no la ejecución. */
 function section($name, callable $fn)
 {
     $GLOBALS['php_messages'] = array();
@@ -72,7 +72,7 @@ $acl_users = array('alice' => array(2, 'alice', 'Alice Liddell', '101'),
                    'admin' => array(1, 'admin', "Boss\r\nBcc: evil@example.com", ''));
 $acl_admins = array('admin');
 
-// Stands in for the framework paloACL (acl.db)
+// Sustituye a paloACL del framework (acl.db)
 class paloACL
 {
     function __construct(&$pDB) {}
@@ -110,7 +110,7 @@ register_shutdown_function(function () use ($scratch) {
     rmdir($scratch);
 });
 
-// Document root: framework libs + this module; stub configuration
+// Raíz de documentos: bibliotecas del framework + este módulo; configuración simulada
 $docroot = "$scratch/html";
 mkdir($docroot);
 symlink("$framework/libs", "$docroot/libs");
@@ -130,8 +130,8 @@ mkdir("$docroot/modules");
 symlink("$modules/meet", "$docroot/modules/meet");
 mkdir("$scratch/compile");
 
-// A PHPMailer that records instead of sending, so that the pre-port module
-// can run here (the port must not use it at all).
+// Un PHPMailer que registra en lugar de enviar, para que el módulo previo al port
+// pueda ejecutarse aquí (el port no debe usarlo en absoluto).
 $phpmailer_sent = array();
 mkdir("$scratch/inc/PHPMailer", 0700, TRUE);
 file_put_contents("$scratch/inc/PHPMailer/class.phpmailer.php", '<?php
@@ -167,13 +167,13 @@ section('load', function () use ($modules, $scratch, $mailbox) {
     check('mailer library exists (no PHPMailer)', is_file($lib));
     if (is_file($lib)) {
         require_once $lib;
-        // each message is appended to the scratch file, followed by a separator
+        // cada mensaje se agrega al archivo temporal, seguido de un separador
         MeetMailer::$defaultSendmail = array('/bin/sh', '-c',
             'cat >> "$0"; printf "\n=====END=====\n" >> "$0"', $mailbox);
     }
 });
 
-/* Messages handed to the fake sendmail since the last reset. */
+/* Mensajes entregados al sendmail simulado desde el último reinicio. */
 function sent_messages()
 {
     $f = $GLOBALS['mailbox'];
@@ -187,7 +187,7 @@ function mail_reset()
     $GLOBALS['phpmailer_sent'] = array();
 }
 
-/* Decoded parts of a message: headers (unfolded lines) and body. */
+/* Partes decodificadas de un mensaje: cabeceras (líneas desplegadas) y cuerpo. */
 function parse_message($msg)
 {
     list($head, $body) = array_pad(explode("\n\n", $msg, 2), 2, '');
@@ -195,15 +195,15 @@ function parse_message($msg)
     return array('headers' => explode("\n", $head), 'body' => base64_decode(str_replace("\n", '', $body)));
 }
 
-/* Token the module stores in the session (the session is kept between requests). */
+/* Token que el módulo guarda en la sesión (la sesión se mantiene entre peticiones). */
 function token()
 {
     return isset($_SESSION['meet_csrf']) ? $_SESSION['meet_csrf'] : 'missing-token';
 }
 
 /**
- * One request through _moduleContent(): returns array(html, smarty).
- * $post gets the session token unless it already has meet_csrf or $withToken is FALSE.
+ * Una petición mediante _moduleContent(): devuelve array(html, smarty).
+ * $post recibe el token de sesión salvo que ya tenga meet_csrf o $withToken sea FALSE.
  */
 function request($user, $method, array $get = array(), array $post = array(), $withToken = TRUE)
 {
@@ -246,7 +246,7 @@ section('source', function () use ($modules) {
         strpos($src, 'FailedEventUpdateException') === FALSE);
 });
 
-/* ------------------------------------------------------------- room id */
+/* ------------------------------------------------------------- id de sala */
 
 section('join', function () {
     $evil = 'x"><script>alert(1)</script>';
@@ -325,9 +325,9 @@ section('create', function () {
     check('create: reported entries are escaped in the message box', strpos(message_of($s), '<img') === FALSE, message_of($s));
 });
 
-/* Any user may send invitations through the PBX mail server: at most
- * MEET_MAX_PER_HOUR recipients per user and hour, counted in the module
- * database (a new session does not reset it). */
+/* Cualquier usuario puede enviar invitaciones mediante el servidor de correo de la PBX: como máximo
+ * MEET_MAX_PER_HOUR destinatarios por usuario y hora, contados en la base de datos
+ * del módulo (una nueva sesión no lo reinicia). */
 section('rate limit', function () {
     $pdo = new PDO('sqlite:'.$GLOBALS['scratch'].'/meet.db');
     $pdo->exec('CREATE TABLE IF NOT EXISTS meet_invitations (user varchar(100), sent_at integer, recipients integer)');
@@ -356,7 +356,7 @@ section('rate limit', function () {
 });
 
 section('header injection', function () {
-    // admin's display name carries CR/LF; the subject too
+    // el nombre visible del administrador contiene CR/LF; el asunto también
     $pdo = new PDO('sqlite:'.$GLOBALS['scratch'].'/meet.db');
     $st = $pdo->prepare('UPDATE emailconfig SET subject = ? WHERE id = 1');
     $st->execute(array("Meet {ROOMID}\r\nBcc: evil@example.com"));
@@ -375,7 +375,7 @@ section('header injection', function () {
         }
     }
     sort($to);
-    // "Bcc:" is just an invalid entry of the list; evil@ is a separate, visible recipient
+    // "Bcc:" es solo una entrada inválida de la lista; evil@ es un destinatario separado y visible
     check('header injection: each recipient gets its own message with one To',
         $to === array('To: <bob@example.com>', 'To: <evil@example.com>'), implode(' | ', $to));
     check('header injection: no injected header line', count($msgs) == 2 && count($bad) == 0, implode(' | ', $bad));
@@ -432,8 +432,8 @@ section('template', function () {
         strpos($html, '<script>alert(1)') === FALSE && strpos($html, '&lt;/textarea&gt;') !== FALSE);
     check('template: subject escaped in the value attribute', strpos($html, "value='O'Brien") === FALSE);
 
-    // the editor form posts back to ?edittemplate=1: Cancel and a successful
-    // save return to the input view (baseline behaviour)
+    // el formulario del editor reenvía a ?edittemplate=1: Cancel y un guardado exitoso
+    // regresan a la vista de entrada (comportamiento base)
     list($html) = request('admin', 'POST', array('edittemplate' => '1'),
         array('action' => 'savetemplate', 'cancel' => 'Cancel'));
     check('template: Cancel returns to the input view', strpos($html, "name='emailcontent'") === FALSE

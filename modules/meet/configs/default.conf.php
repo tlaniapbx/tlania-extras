@@ -21,6 +21,6 @@ global $arrConfModule;
 $arrConfModule['module_name'] = 'meet';
 $arrConfModule['templates_dir'] = 'themes';
 $arrConfModule['dsn_conn_database'] = "sqlite3:////var/www/db/meet.db";
-// Invitation addresses accepted in one request
+// Direcciones de invitación aceptadas en una petición
 $arrConfModule['max_recipients'] = 20;
 ?>

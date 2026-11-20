@@ -13,17 +13,17 @@
 */
 
 /*
- * Minimal mailer for the Issabel Meet invitations (replaces PHPMailer, which
- * is not packaged for EL10). Same design as the issabel-agenda mailer: the
- * message is handed to the local MTA through "/usr/sbin/sendmail -t -i"
- * started with an argument vector (no shell). Header values never contain
- * CR/LF: addresses with them are refused, free text is folded to one line
- * and RFC 2047 encoded.
+ * Mailer mínimo para las invitaciones de Issabel Meet (reemplaza a PHPMailer, que
+ * no está empaquetado para EL10). Mismo diseño que el mailer de issabel-agenda: el
+ * mensaje se entrega al MTA local mediante "/usr/sbin/sendmail -t -i"
+ * iniciado con un vector de argumentos (sin shell). Los valores de las cabeceras nunca contienen
+ * CR/LF: se rechazan las direcciones que los tengan, el texto libre se pliega en una sola línea
+ * y se codifica según RFC 2047.
  */
 
 /**
- * Sender address for the invitations. FILTER_VALIDATE_EMAIL rejects domains
- * without a dot, so a single-label host name gets ".localdomain".
+ * Dirección del remitente de las invitaciones. FILTER_VALIDATE_EMAIL rechaza dominios
+ * sin punto, por lo que un nombre de host de una sola etiqueta recibe ".localdomain".
  */
 function meetMailSender($sHostname)
 {
@@ -35,10 +35,10 @@ function meetMailSender($sHostname)
 
 class MeetMailer
 {
-    /** Default command for new instances (tests replace it). */
+    /** Comando por defecto para instancias nuevas (las pruebas lo reemplazan). */
     public static $defaultSendmail = array('/usr/sbin/sendmail', '-t', '-i');
 
-    /** Command started with proc_open(); the message goes to its stdin. */
+    /** Comando iniciado con proc_open(); el mensaje va a su stdin. */
     public $sendmail;
 
     public $errMsg = NULL;
@@ -48,14 +48,14 @@ class MeetMailer
         $this->sendmail = self::$defaultSendmail;
     }
 
-    /* Plain address usable in a header, or NULL. */
+    /* Dirección simple utilizable en una cabecera, o NULL. */
     static function cleanAddress($email)
     {
         if (!is_string($email) || preg_match('/[\x00-\x1F\x7F<>",;\s]/', $email)) return NULL;
         return (filter_var($email, FILTER_VALIDATE_EMAIL) === FALSE) ? NULL : $email;
     }
 
-    /* Free text as one RFC 2047 encoded header line fragment. */
+    /* Texto libre como un fragmento de línea de cabecera codificado según RFC 2047. */
     static function encodeText($text)
     {
         $text = trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', (string)$text));
@@ -70,14 +70,14 @@ class MeetMailer
     {
         $name = self::encodeText($name);
         if ($name === '') return "<$email>";
-        // a plain-ASCII name is quoted, an encoded-word is used as is
+        // un nombre ASCII simple se pone entre comillas; un encoded-word se usa tal cual
         if (strpos($name, '=?') !== 0) $name = '"'.$name.'"';
         return "$name <$email>";
     }
 
     /**
-     * Full message (headers and HTML body) with LF line endings, or NULL
-     * (errMsg set) when an address is invalid.
+     * Mensaje completo (cabeceras y cuerpo HTML) con fines de línea LF, o NULL
+     * (errMsg establecido) cuando una dirección no es válida.
      */
     function buildMessage($from, $fromName, $to, $subject, $htmlBody)
     {
@@ -99,7 +99,7 @@ class MeetMailer
         return implode("\n", $headers)."\n\n".chunk_split(base64_encode((string)$htmlBody), 76, "\n");
     }
 
-    /* Build and hand the message to sendmail; TRUE when it exits with 0. */
+    /* Construye y entrega el mensaje a sendmail; TRUE cuando termina con 0. */
     function send($from, $fromName, $to, $subject, $htmlBody)
     {
         $msg = $this->buildMessage($from, $fromName, $to, $subject, $htmlBody);

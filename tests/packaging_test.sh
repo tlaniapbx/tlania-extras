@@ -1,8 +1,8 @@
 #!/bin/bash
-# Static packaging and source checks for issabel-extras (Issabel Meet) on EL10
+# Comprobaciones estáticas de empaquetado y fuentes de issabel-extras (Issabel Meet) en EL10
 # (AlmaLinux 10, dnf, PHP 8.5).
-# Usage: bash tests/packaging_test.sh   (from anywhere; exits 1 on any FAIL)
-#        EXTRAS_REPO=<other checkout> bash tests/packaging_test.sh
+# Uso: bash tests/packaging_test.sh   (desde cualquier lugar; termina con 1 ante cualquier FAIL)
+#        EXTRAS_REPO=<otra copia> bash tests/packaging_test.sh
 set -u
 
 REPO=${EXTRAS_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
@@ -12,19 +12,19 @@ MEET=$REPO/modules/meet
 fails=0
 pass() { echo "PASS: $*"; }
 fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
-# check "description" command...: PASS when the command succeeds
+# check "description" command...: PASS cuando el comando tiene éxito
 check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then pass "$d"; else fail "$d"; fi; }
-# refute "description" command...: PASS when the command fails (pattern absent)
+# refute "description" command...: PASS cuando el comando falla (patrón ausente)
 refute() { local d=$1; shift; if "$@" >/dev/null 2>&1; then fail "$d"; else pass "$d"; fi; }
 
-# Spec without %changelog (history may mention removed things).
+# Spec sin %changelog (el historial puede mencionar cosas eliminadas).
 BODY=$(sed '/^%changelog/,$d' "$SPEC")
-# Scriptlets only (%pre, %post, %preun, ...), up to %files.
+# Solo scriptlets (%pre, %post, %preun, ...), hasta %files.
 SCRIPTS=$(sed -n '/^%\(pre\|post\|preun\|postun\)\b/,/^%files/p' "$SPEC")
-# %files section only.
+# Solo la sección %files.
 FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
 
-# --- spec: dependencies ---
+# --- spec: dependencias ---
 refute "spec: no php-PHPMailer (not packaged for EL10)" grep -Eiq '^Requires(\([a-z,]+\))?:.*PHPMailer' <<<"$BODY"
 refute "spec: no file requires on /bin or /sbin paths" \
     grep -Eq '^(Requires|Requires\([a-z,]+\)):[[:space:]]*/(s?bin)/' <<<"$BODY"
@@ -61,7 +61,7 @@ refute "setup: no installer.php left" test -e "$REPO/setup/installer.php"
 # --- menu.xml ---
 check "menu.xml: well-formed" php -r 'exit(simplexml_load_file($argv[1]) === false ? 1 : 0);' "$REPO/menu.xml"
 
-# --- module sources ---
+# --- fuentes del módulo ---
 refute "module: no PHPMailer" grep -rEiq "phpmailer/|new PHPMailer" "$REPO/modules"
 refute "module: no shell execution (exec, system, passthru, shell_exec, popen)" \
     grep -rEq '(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(' --include=*.php "$REPO/modules"

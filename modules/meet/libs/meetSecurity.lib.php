@@ -13,17 +13,17 @@
 */
 
 /*
- * Request checks of the Issabel Meet module: CSRF token, room id allowlist
- * and the recipient list of the invitation form.
+ * Verificaciones de petición del módulo Issabel Meet: token CSRF, lista de permitidos de ids de sala
+ * y la lista de destinatarios del formulario de invitación.
  */
 
 if (!defined('MEET_CSRF_KEY')) define('MEET_CSRF_KEY', 'meet_csrf');
-// Recipients accepted in one request when the module configuration sets none.
+// Destinatarios aceptados en una petición cuando la configuración del módulo no define ninguno.
 if (!defined('MEET_MAX_RECIPIENTS')) define('MEET_MAX_RECIPIENTS', 20);
-// Recipients a user may invite per hour (the PBX mail server sends them)
+// Destinatarios que un usuario puede invitar por hora (los envía el servidor de correo de la PBX)
 if (!defined('MEET_MAX_PER_HOUR')) define('MEET_MAX_PER_HOUR', 100);
 
-/* Per-session token that every POST action must send back. */
+/* Token por sesión que toda acción POST debe devolver. */
 function meetCsrfToken()
 {
     if (!isset($_SESSION[MEET_CSRF_KEY]) || !is_string($_SESSION[MEET_CSRF_KEY])
@@ -41,20 +41,20 @@ function meetCsrfValid($token)
         && hash_equals($_SESSION[MEET_CSRF_KEY], $token);
 }
 
-/* TRUE for a POST request that carries the session token. */
+/* TRUE para una petición POST que lleva el token de sesión. */
 function meetPostRequestValid()
 {
     return isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST'
         && isset($_POST[MEET_CSRF_KEY]) && meetCsrfValid($_POST[MEET_CSRF_KEY]);
 }
 
-/* Room id usable in the issabel.video URL: letters, digits, _ and -. */
+/* Id de sala utilizable en la URL de issabel.video: letras, dígitos, _ y -. */
 function meetValidRoomId($s)
 {
     return is_string($s) && preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $s) === 1;
 }
 
-/* New random room id (ISSABEL- + 20 letters and digits). */
+/* Nuevo id de sala aleatorio (ISSABEL- + 20 letras y dígitos). */
 function meetNewRoomId()
 {
     $chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -64,9 +64,9 @@ function meetNewRoomId()
 }
 
 /**
- * Split the invitation textarea (addresses separated by spaces, commas,
- * semicolons or line breaks; <address> accepted) into
- * array('valid' => unique valid addresses, 'invalid' => rejected entries).
+ * Divide el textarea de invitaciones (direcciones separadas por espacios, comas,
+ * punto y coma o saltos de línea; se acepta <dirección>) en
+ * array('valid' => direcciones válidas únicas, 'invalid' => entradas rechazadas).
  */
 function meetParseRecipients($text)
 {
