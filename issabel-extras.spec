@@ -60,15 +60,15 @@ fi
 /usr/share/issabel/module_installer/%{name}-%{version}-%{release}
 
 %changelog
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 5.0.0-4
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-4
 - Meet: at most 100 invitation recipients per user and hour (counted in the
   module database); any user could mail without limit through the PBX.
 
-* Wed Nov 18 2026 Issabel modernization <noreply@issabel.invalid> - 5.0.0-3
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-3
 - jQuery 3: meet jQuery-TE binds with .on() instead of .click()/.hover()
   (no jquery-migrate warning).
 
-* Mon Nov 16 2026 Issabel modernization <noreply@issabel.invalid> - 5.0.0-2
+* Mon Nov 16 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-2
 - Port to AlmaLinux 10 and PHP 8.5: no php-PHPMailer (invitations through
   sendmail -t -i with RFC 2047 headers), no /tmp/new_module copy nor
   root-run installer, %files owns only the meet module and its
