@@ -47,7 +47,13 @@ refute "spec: no chown in scriptlets" grep -Eq '(^|[[:space:]])chown[[:space:]]'
 refute "spec: no unescaped rpm query tags in scriptlets" grep -Eq "[^%]%\{(VERSION|RELEASE|NAME)\}" <<<"$SCRIPTS"
 check "spec: %post runs tlania-menumerge on menu.xml" grep -Eq 'tlania-menumerge "\$pathModule/menu.xml"' <<<"$SCRIPTS"
 check "spec: %preun removes the menus only on erase" grep -Eq 'tlania-menuremove "%\{modname\}"' <<<"$SCRIPTS"
-check "spec: Release 5" grep -Eq '^Release:[[:space:]]*5$' "$SPEC"
+# D5: the renamed package replaces the package of the old name on upgrade
+check "spec: Release 6" grep -Eq '^Release:[[:space:]]*6$' <<<"$BODY"
+check "spec: Obsoletes issabel-extras < %{version}-%{release}" grep -Eqx 'Obsoletes:[[:space:]]*issabel-extras < %\{version\}-%\{release\}' <<<"$BODY"
+check "spec: Provides issabel-extras = %{version}-%{release}" grep -Eqx 'Provides:[[:space:]]*issabel-extras = %\{version\}-%\{release\}' <<<"$BODY"
+check "spec: changelog entry for 5.0.0-6" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-6$' "$SPEC"
+check "spec: changelog rename entry text" \
+    grep -Fqx -- "- Renamed from $(sed -n 's/^Obsoletes:[[:space:]]*\([^ ]*\) <.*/\1/p' <<<"$BODY"); part of Tlania 1.0." "$SPEC"
 check "spec: changelog entry for 5.0.0-2" grep -Eq '^\* .* - 5\.0\.0-2$' "$SPEC"
 
 # --- spec: %files ---
