@@ -13,7 +13,7 @@
 */
 
 /*
- * Verificaciones de petición del módulo Issabel Meet: token CSRF, lista de permitidos de ids de sala
+ * Verificaciones de petición del módulo Tlania Meet: token CSRF, lista de permitidos de ids de sala
  * y la lista de destinatarios del formulario de invitación.
  */
 
@@ -48,17 +48,17 @@ function meetPostRequestValid()
         && isset($_POST[MEET_CSRF_KEY]) && meetCsrfValid($_POST[MEET_CSRF_KEY]);
 }
 
-/* Id de sala utilizable en la URL de issabel.video: letras, dígitos, _ y -. */
+/* Id de sala utilizable en la URL de tlania.video: letras, dígitos, _ y -. */
 function meetValidRoomId($s)
 {
     return is_string($s) && preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $s) === 1;
 }
 
-/* Nuevo id de sala aleatorio (ISSABEL- + 20 letras y dígitos). */
+/* Nuevo id de sala aleatorio (TLANIA- + 20 letras y dígitos). */
 function meetNewRoomId()
 {
     $chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    $id = 'ISSABEL-';
+    $id = 'TLANIA-';
     for ($i = 0; $i < 20; $i++) $id .= $chars[random_int(0, strlen($chars) - 1)];
     return $id;
 }

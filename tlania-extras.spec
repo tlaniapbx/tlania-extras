@@ -1,19 +1,19 @@
 %define modname extras
 
-Summary: Issabel Extras
-Name: issabel-extras
+Summary: Tlania Extras
+Name: tlania-extras
 Version: 5.0.0
 Release: 5
 License: GPL-2.0-only
 Group:   Applications/System
-Source0: issabel-%{modname}-%{version}.tar.gz
+Source0: tlania-%{modname}-%{version}.tar.gz
 BuildArch: noarch
 
-# %%post: issabel-menumerge; %%preun: issabel-menuremove
-Requires(post): issabel-framework >= 5.0.0-7
-Requires(preun): issabel-framework >= 5.0.0-7
+# %%post: tlania-menumerge; %%preun: tlania-menuremove
+Requires(post): tlania-framework >= 5.0.0-7
+Requires(preun): tlania-framework >= 5.0.0-7
 # Smarty 5 (modificador escape), paloDB sobre PDO, framework PHP 8.5
-Requires: issabel-framework >= 5.0.0-7
+Requires: tlania-framework >= 5.0.0-7
 # meet.db en SQLite (paloDB sobre PDO)
 Requires: php-pdo
 # cabeceras RFC 2047 en los correos de invitación (existe un respaldo base64)
@@ -22,8 +22,8 @@ Recommends: php-mbstring
 Recommends: postfix
 
 %description
-Issabel Extras: Issabel Meet, video conferences on the hosted
-https://issabel.video service (third party) with email invitations.
+Tlania Extras: Tlania Meet, video conferences on the hosted
+https://tlania.video service (third party) with email invitations.
 
 %prep
 %setup -n %{name}-%{version}
@@ -36,14 +36,14 @@ mkdir -p %{buildroot}/var/www/html/modules/
 mv modules/meet %{buildroot}/var/www/html/modules/
 
 # Datos que necesita el scriptlet %%post (menu.xml)
-mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
-mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+mkdir -p    %{buildroot}/usr/share/tlania/module_installer/%{name}-%{version}-%{release}/
+mv menu.xml %{buildroot}/usr/share/tlania/module_installer/%{name}-%{version}-%{release}/
 
 %post
-pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+pathModule="/usr/share/tlania/module_installer/%{name}-%{version}-%{release}"
 
-# Agregar el módulo a los menús de Issabel (meet.db la crea el propio módulo).
-issabel-menumerge "$pathModule/menu.xml"
+# Agregar el módulo a los menús de Tlania (meet.db la crea el propio módulo).
+tlania-menumerge "$pathModule/menu.xml"
 
 %clean
 rm -rf %{buildroot}
@@ -51,13 +51,13 @@ rm -rf %{buildroot}
 %preun
 if [ $1 -eq 0 ] ; then # Validation for desinstall this rpm
   echo "Delete Extras menus"
-  issabel-menuremove "%{modname}"
+  tlania-menuremove "%{modname}"
 fi
 
 %files
 %defattr(-, root, root, -)
 /var/www/html/modules/meet
-/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+/usr/share/tlania/module_installer/%{name}-%{version}-%{release}
 
 %changelog
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-5

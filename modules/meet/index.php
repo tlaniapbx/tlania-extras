@@ -13,8 +13,8 @@
 */
 
 /*
- * Issabel Meet: videoconferencias alojadas por el servicio de terceros
- * https://issabel.video (MiroTalk). El módulo crea un id de sala, envía las
+ * Tlania Meet: videoconferencias alojadas por el servicio de terceros
+ * https://tlania.video (MiroTalk). El módulo crea un id de sala, envía las
  * invitaciones por correo mediante el MTA local y muestra la sala en un iframe.
  *
  * Toda acción es un POST que lleva el token CSRF de sesión. La plantilla de
@@ -94,7 +94,7 @@ function _moduleContent(&$smarty, $module_name)
             meetActionCreate($smarty, $emailrow,
                 isset($_POST['invite']) ? $_POST['invite'] : '',
                 isset($arrConf['max_recipients']) ? (int)$arrConf['max_recipients'] : MEET_MAX_RECIPIENTS,
-                $pDB, (string)$_SESSION['issabel_user']);
+                $pDB, (string)$_SESSION['tlania_user']);
         } elseif ($action == 'join') {
             $roomid = (isset($_POST['join']) && is_string($_POST['join'])) ? trim($_POST['join']) : '';
             if (meetValidRoomId($roomid)) {
@@ -195,10 +195,10 @@ function meetActionSaveTemplate($smarty, $pDB)
 function meetUserIsAdmin()
 {
     global $arrConf;
-    if (!isset($_SESSION['issabel_user']) || !is_string($_SESSION['issabel_user'])) return FALSE;
-    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+    if (!isset($_SESSION['tlania_user']) || !is_string($_SESSION['tlania_user'])) return FALSE;
+    $pDBACL = new paloDB($arrConf['tlania_dsn']['acl']);
     $pACL = new paloACL($pDBACL);
-    $r = $pACL->isUserAdministratorGroup($_SESSION['issabel_user']);
+    $r = $pACL->isUserAdministratorGroup($_SESSION['tlania_user']);
     return !($r === FALSE || is_null($r));
 }
 
@@ -206,8 +206,8 @@ function meetUserIsAdmin()
 function meetUserName()
 {
     global $arrConf;
-    $sUser = (isset($_SESSION['issabel_user']) && is_string($_SESSION['issabel_user'])) ? $_SESSION['issabel_user'] : '';
-    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+    $sUser = (isset($_SESSION['tlania_user']) && is_string($_SESSION['tlania_user'])) ? $_SESSION['tlania_user'] : '';
+    $pDBACL = new paloDB($arrConf['tlania_dsn']['acl']);
     $pACL = new paloACL($pDBACL);
     $userid = $pACL->getIdUser($sUser);
     $tuplaUser = ($userid !== FALSE && !is_null($userid)) ? $pACL->getUsers($userid) : NULL;
@@ -226,7 +226,7 @@ function meetInviteViaEmail(array $to, $emailrow, $roomid)
 {
     if (count($to) == 0 || !meetValidRoomId($roomid)) return $to;
 
-    $link = "https://issabel.video/".rawurlencode($roomid);
+    $link = "https://tlania.video/".rawurlencode($roomid);
     $vars = array('{LINK}' => $link, '{ROOMID}' => $roomid);
     // el cuerpo es HTML escrito por un administrador; los valores se escapan
     $msg = strtr((string)$emailrow['content'],
@@ -249,9 +249,9 @@ function meetInviteViaEmail(array $to, $emailrow, $roomid)
 function meetLoadTemplate($pDB, $smarty)
 {
     $default = array(
-        'subject' => 'Issabel Meet Invitation',
+        'subject' => 'Tlania Meet Invitation',
         'content' => "Howdy!<br/><br/>You have been invited to a Video Conference, please ".
-            "<a href='{LINK}'>click here</a> to join or go to https://issabel.video and enter the Room ID {ROOMID}",
+            "<a href='{LINK}'>click here</a> to join or go to https://tlania.video and enter the Room ID {ROOMID}",
     );
     $r = $pDB->genQuery("CREATE TABLE IF NOT EXISTS emailconfig ".
         "(id integer primary key, subject varchar(255) not null, content text)", array());

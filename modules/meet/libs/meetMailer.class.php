@@ -13,8 +13,8 @@
 */
 
 /*
- * Mailer mínimo para las invitaciones de Issabel Meet (reemplaza a PHPMailer, que
- * no está empaquetado para EL10). Mismo diseño que el mailer de issabel-agenda: el
+ * Mailer mínimo para las invitaciones de Tlania Meet (reemplaza a PHPMailer, que
+ * no está empaquetado para EL10). Mismo diseño que el mailer de tlania-agenda: el
  * mensaje se entrega al MTA local mediante "/usr/sbin/sendmail -t -i"
  * iniciado con un vector de argumentos (sin shell). Los valores de las cabeceras nunca contienen
  * CR/LF: se rechazan las direcciones que los tengan, el texto libre se pliega en una sola línea

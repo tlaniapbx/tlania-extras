@@ -1,11 +1,11 @@
 <?php
 /*
- * Prueba de regresión del módulo Issabel Meet (issabel-extras) en PHP 8.5
+ * Prueba de regresión del módulo Tlania Meet (tlania-extras) en PHP 8.5
  * y EL10.
  *
  * Covered:
  *  - Id de sala: un id unido que no cumpla ^[A-Za-z0-9_-]{1,64}$ nunca llega al
- *    iframe de issabel.video (XSS reflejado), los ids generados sí lo cumplen.
+ *    iframe de tlania.video (XSS reflejado), los ids generados sí lo cumplen.
  *  - CSRF: toda acción necesita POST y el token de sesión (sin correo, sin unirse,
  *    sin cambio de plantilla sin él).
  *  - Invitaciones: enviadas mediante el argv de sendmail (sin PHPMailer), destinatarios
@@ -18,7 +18,7 @@
  *  - E_ALL: sin advertencias, avisos ni deprecaciones del módulo.
  *
  * El módulo se ejecuta mediante su _moduleContent() real con paloDB, paloForm, misc.lib
- * e IssabelSmarty (Smarty 5) del framework, tomados de la copia del framework
+ * e TlaniaSmarty (Smarty 5) del framework, tomados de la copia del framework
  * junto a este repositorio; paloACL es una simulación y sendmail es un
  * comando de shell que escribe en un archivo temporal.
  *
@@ -93,7 +93,7 @@ class paloACL
 
 /* ------------------------------------------------------------ environment */
 
-if (!is_file("$framework/libs/IssabelSmarty.class.php")) {
+if (!is_file("$framework/libs/TlaniaSmarty.class.php")) {
     check("framework checkout (modernization) found at $framework", FALSE, 'set EXTRAS_FRAMEWORK');
     exit(1);
 }
@@ -116,9 +116,9 @@ mkdir($docroot);
 symlink("$framework/libs", "$docroot/libs");
 mkdir("$docroot/configs");
 file_put_contents("$docroot/configs/default.conf.php",
-    "<?php\nglobal \$arrConf;\n\$arrConf['issabel_dbdir'] = '$scratch';\n\$arrConf['theme'] = 'default';\n".
-    "\$arrConf['issabel_dsn']['acl'] = 'sqlite3:///$scratch/acl.db';\n".
-    "\$arrConf['issabel_dsn']['settings'] = 'sqlite3:///$scratch/settings.db';\n\$arrConf['basePath'] = '$docroot';\n");
+    "<?php\nglobal \$arrConf;\n\$arrConf['tlania_dbdir'] = '$scratch';\n\$arrConf['theme'] = 'default';\n".
+    "\$arrConf['tlania_dsn']['acl'] = 'sqlite3:///$scratch/acl.db';\n".
+    "\$arrConf['tlania_dsn']['settings'] = 'sqlite3:///$scratch/settings.db';\n\$arrConf['basePath'] = '$docroot';\n");
 $pdo = new PDO("sqlite:$scratch/settings.db");
 $pdo->exec("CREATE TABLE settings (key VARCHAR(32), value VARCHAR(32))");
 $pdo->exec("INSERT INTO settings (key, value) VALUES ('language', 'en')");
@@ -153,7 +153,7 @@ chdir($docroot);
 
 require_once "$framework/libs/misc.lib.php";
 require_once "$framework/libs/paloSantoDB.class.php";
-require_once "$framework/libs/IssabelSmarty.class.php";
+require_once "$framework/libs/TlaniaSmarty.class.php";
 $_SESSION = array();
 
 $mailbox = "$scratch/sendmail.out";
@@ -207,13 +207,13 @@ function token()
  */
 function request($user, $method, array $get = array(), array $post = array(), $withToken = TRUE)
 {
-    $_SESSION['issabel_user'] = $user;
+    $_SESSION['tlania_user'] = $user;
     if (!isset($_SESSION['meet_csrf'])) $_SESSION['meet_csrf'] = str_repeat('a1', 32);
     if ($withToken && count($post) > 0 && !isset($post['meet_csrf'])) $post['meet_csrf'] = token();
     $_SERVER['REQUEST_METHOD'] = $method;
     $_GET = $get;
     $_POST = $post;
-    $smarty = new IssabelSmarty();
+    $smarty = new TlaniaSmarty();
     $smarty->setCompileDir($GLOBALS['scratch'].'/compile');
     $html = _moduleContent($smarty, 'meet');
     return array($html, $smarty);
@@ -258,15 +258,15 @@ section('join', function () {
     list($html) = request('alice', 'POST', array(), array('action' => 'join', 'join' => str_repeat('a', 65)));
     check('join: room id longer than 64 characters refused', iframe_src($html) === NULL);
 
-    list($html) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'ISSABEL-abc_DEF-123'));
-    check('join: valid room id opens the issabel.video iframe',
-        iframe_src($html) === 'https://issabel.video/ISSABEL-abc_DEF-123', (string)iframe_src($html));
+    list($html) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'TLANIA-abc_DEF-123'));
+    check('join: valid room id opens the tlania.video iframe',
+        iframe_src($html) === 'https://tlania.video/TLANIA-abc_DEF-123', (string)iframe_src($html));
 
-    list($html, $s) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'ISSABEL-abc'), FALSE);
+    list($html, $s) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'TLANIA-abc'), FALSE);
     check('join: without the CSRF token no iframe', iframe_src($html) === NULL);
     check('join: without the CSRF token an error is shown', message_of($s) !== '');
 
-    list($html) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'ISSABEL-abc', 'meet_csrf' => 'forged'));
+    list($html) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'TLANIA-abc', 'meet_csrf' => 'forged'));
     check('join: with a wrong CSRF token no iframe', iframe_src($html) === NULL);
 
     list($html) = request('alice', 'GET', array(), array());
@@ -295,8 +295,8 @@ section('create', function () {
         'invite' => "bob@example.com, carol@example.org\nBOB@example.com; <dave@example.net> not-an-address"));
     $roomid = $s->getTemplateVars('roomid');
     check('create: generated room id matches the allowlist',
-        is_string($roomid) && preg_match('/^ISSABEL-[A-Za-z0-9]{20}$/D', $roomid) === 1, (string)$roomid);
-    check('create: iframe opens the generated room', iframe_src($html) === "https://issabel.video/$roomid");
+        is_string($roomid) && preg_match('/^TLANIA-[A-Za-z0-9]{20}$/D', $roomid) === 1, (string)$roomid);
+    check('create: iframe opens the generated room', iframe_src($html) === "https://tlania.video/$roomid");
     $msgs = sent_messages();
     check('create: one message per unique valid recipient through sendmail', count($msgs) == 3, count($msgs).' messages');
     $to = array();
@@ -307,7 +307,7 @@ section('create', function () {
     check('create: To headers', $to === array('To: <bob@example.com>', 'To: <carol@example.org>', 'To: <dave@example.net>'),
         implode(' | ', $to));
     $p = parse_message($msgs[0]);
-    check('create: body has the room link', strpos($p['body'], "https://issabel.video/$roomid") !== FALSE
+    check('create: body has the room link', strpos($p['body'], "https://tlania.video/$roomid") !== FALSE
         && strpos($p['body'], $roomid) !== FALSE);
     check('create: invalid entry reported (escaped)', strpos(message_of($s), 'not-an-address') !== FALSE);
 
@@ -394,7 +394,7 @@ section('header injection', function () {
         is_string($msg) && strpos($msg, '=?UTF-8?') !== FALSE && strpos($msg, 'Reunión') === FALSE);
     $m->sendmail = array('/bin/sh', '-c', 'cat >/dev/null; exit 75');
     check('mailer: a failing sendmail returns false', $m->send('a@example.com', '', 'b@example.com', 's', 'b') === FALSE);
-    check('mailer: sender of a single-label host gets .localdomain', meetMailSender('issabel') === 'noreply@issabel.localdomain');
+    check('mailer: sender of a single-label host gets .localdomain', meetMailSender('tlania') === 'noreply@tlania.localdomain');
     check('mailer: bad host name falls back to localhost', meetMailSender("a b\n") === 'noreply@localhost.localdomain');
 });
 

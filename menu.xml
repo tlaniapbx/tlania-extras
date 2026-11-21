@@ -3,7 +3,7 @@
   <menulist>
 	<!--Temporalmente esto se va hace aqui para los menus de extras e IM-->
 	<menuitem menuid="extras"             desc="Extras"             parent=""           module="no" link=""          order="9"></menuitem>
-        <menuitem menuid="meet"               desc="Issabel Meet"             parent="extras"            module="yes"  link="" order="1">
+        <menuitem menuid="meet"               desc="Tlania Meet"             parent="extras"            module="yes"  link="" order="1">
             <permissions>
                 <group id="1" name="administrator" desc="total access"></group>
                 <group id="2" name="Operator" desc="Operator"></group>
