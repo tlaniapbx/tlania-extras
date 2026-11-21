@@ -69,7 +69,7 @@ refute "module: no backtick operator" grep -rq '`' --include=*.php "$REPO/module
 refute "module: no undefined FailedEventUpdateException" grep -rq 'FailedEventUpdateException' "$REPO/modules"
 refute "module: no rand() for room ids" grep -rEq '(^|[^_a-z])rand\(' --include=*.php "$REPO/modules"
 refute "module: no SQL built by string interpolation" grep -rEq "VALUES \('[^?]*\\\$" --include=*.php "$REPO/modules"
-check "template: iframe src escaped" grep -Fq 'src="https://tlania.video/{$roomid|escape:' "$MEET/themes/default/new.tpl"
+check "template: iframe src escaped" grep -Fq 'src="https://issabel.video/{$roomid|escape:' "$MEET/themes/default/new.tpl"
 check "template: CSRF field in every form" \
     test "$(grep -c "name='meet_csrf'" "$MEET/themes/default/new.tpl")" -eq 3
 check "template: email content escaped in the textarea" grep -Fq "{\$emailcontent|escape:'html'}" "$MEET/themes/default/new.tpl"

@@ -5,7 +5,7 @@
  *
  * Covered:
  *  - Id de sala: un id unido que no cumpla ^[A-Za-z0-9_-]{1,64}$ nunca llega al
- *    iframe de tlania.video (XSS reflejado), los ids generados sí lo cumplen.
+ *    iframe de issabel.video (XSS reflejado), los ids generados sí lo cumplen.
  *  - CSRF: toda acción necesita POST y el token de sesión (sin correo, sin unirse,
  *    sin cambio de plantilla sin él).
  *  - Invitaciones: enviadas mediante el argv de sendmail (sin PHPMailer), destinatarios
@@ -259,8 +259,8 @@ section('join', function () {
     check('join: room id longer than 64 characters refused', iframe_src($html) === NULL);
 
     list($html) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'TLANIA-abc_DEF-123'));
-    check('join: valid room id opens the tlania.video iframe',
-        iframe_src($html) === 'https://tlania.video/TLANIA-abc_DEF-123', (string)iframe_src($html));
+    check('join: valid room id opens the issabel.video iframe',
+        iframe_src($html) === 'https://issabel.video/TLANIA-abc_DEF-123', (string)iframe_src($html));
 
     list($html, $s) = request('alice', 'POST', array(), array('action' => 'join', 'join' => 'TLANIA-abc'), FALSE);
     check('join: without the CSRF token no iframe', iframe_src($html) === NULL);
@@ -296,7 +296,7 @@ section('create', function () {
     $roomid = $s->getTemplateVars('roomid');
     check('create: generated room id matches the allowlist',
         is_string($roomid) && preg_match('/^TLANIA-[A-Za-z0-9]{20}$/D', $roomid) === 1, (string)$roomid);
-    check('create: iframe opens the generated room', iframe_src($html) === "https://tlania.video/$roomid");
+    check('create: iframe opens the generated room', iframe_src($html) === "https://issabel.video/$roomid");
     $msgs = sent_messages();
     check('create: one message per unique valid recipient through sendmail', count($msgs) == 3, count($msgs).' messages');
     $to = array();
@@ -307,7 +307,7 @@ section('create', function () {
     check('create: To headers', $to === array('To: <bob@example.com>', 'To: <carol@example.org>', 'To: <dave@example.net>'),
         implode(' | ', $to));
     $p = parse_message($msgs[0]);
-    check('create: body has the room link', strpos($p['body'], "https://tlania.video/$roomid") !== FALSE
+    check('create: body has the room link', strpos($p['body'], "https://issabel.video/$roomid") !== FALSE
         && strpos($p['body'], $roomid) !== FALSE);
     check('create: invalid entry reported (escaped)', strpos(message_of($s), 'not-an-address') !== FALSE);
 

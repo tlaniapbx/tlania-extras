@@ -23,7 +23,7 @@ Recommends: postfix
 
 %description
 Tlania Extras: Tlania Meet, video conferences on the hosted
-https://tlania.video service (third party) with email invitations.
+https://issabel.video service (third party) with email invitations.
 
 %prep
 %setup -n %{name}-%{version}

@@ -14,7 +14,7 @@
 
 /*
  * Tlania Meet: videoconferencias alojadas por el servicio de terceros
- * https://tlania.video (MiroTalk). El módulo crea un id de sala, envía las
+ * https://issabel.video (MiroTalk). El módulo crea un id de sala, envía las
  * invitaciones por correo mediante el MTA local y muestra la sala en un iframe.
  *
  * Toda acción es un POST que lleva el token CSRF de sesión. La plantilla de
@@ -226,7 +226,7 @@ function meetInviteViaEmail(array $to, $emailrow, $roomid)
 {
     if (count($to) == 0 || !meetValidRoomId($roomid)) return $to;
 
-    $link = "https://tlania.video/".rawurlencode($roomid);
+    $link = "https://issabel.video/".rawurlencode($roomid);
     $vars = array('{LINK}' => $link, '{ROOMID}' => $roomid);
     // el cuerpo es HTML escrito por un administrador; los valores se escapan
     $msg = strtr((string)$emailrow['content'],
@@ -251,7 +251,7 @@ function meetLoadTemplate($pDB, $smarty)
     $default = array(
         'subject' => 'Tlania Meet Invitation',
         'content' => "Howdy!<br/><br/>You have been invited to a Video Conference, please ".
-            "<a href='{LINK}'>click here</a> to join or go to https://tlania.video and enter the Room ID {ROOMID}",
+            "<a href='{LINK}'>click here</a> to join or go to https://issabel.video and enter the Room ID {ROOMID}",
     );
     $r = $pDB->genQuery("CREATE TABLE IF NOT EXISTS emailconfig ".
         "(id integer primary key, subject varchar(255) not null, content text)", array());

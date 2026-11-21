@@ -19,7 +19,7 @@ interfaz.
 
 ### Dependencia de un servicio externo
 
-Las salas se alojan en **https://tlania.video** (basado en [MiroTalk](https://sfu.mirotalk.com/)),
+Las salas se alojan en **https://issabel.video** (basado en [MiroTalk](https://sfu.mirotalk.com/)),
 un servicio de terceros que este paquete no instala ni controla. El navegador del usuario carga
 la sala en un `iframe` desde ese dominio y los invitados entran por el enlace del correo. Sin
 acceso a Internet, o si el servicio deja de estar disponible, el módulo no puede abrir salas.

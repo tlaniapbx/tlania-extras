@@ -48,7 +48,7 @@ function meetPostRequestValid()
         && isset($_POST[MEET_CSRF_KEY]) && meetCsrfValid($_POST[MEET_CSRF_KEY]);
 }
 
-/* Id de sala utilizable en la URL de tlania.video: letras, dígitos, _ y -. */
+/* Id de sala utilizable en la URL de issabel.video: letras, dígitos, _ y -. */
 function meetValidRoomId($s)
 {
     return is_string($s) && preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $s) === 1;

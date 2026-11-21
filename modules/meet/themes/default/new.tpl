@@ -84,7 +84,7 @@
 
 <iframe
     allow="camera; microphone; display-capture; fullscreen; clipboard-read; clipboard-write; autoplay"
-    src="https://tlania.video/{$roomid|escape:'url'}"
+    src="https://issabel.video/{$roomid|escape:'url'}"
     style="height: 100vh; width: 100vw; border: 0px;"
 ></iframe>
 
