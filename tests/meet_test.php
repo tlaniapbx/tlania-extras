@@ -41,7 +41,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 $repo = getenv('EXTRAS_REPO') ? rtrim(getenv('EXTRAS_REPO'), '/') : dirname(__DIR__);
 $framework = getenv('EXTRAS_FRAMEWORK')
     ? rtrim(getenv('EXTRAS_FRAMEWORK'), '/')
-    : dirname(dirname(__DIR__)).'/framework/framework/html';
+    : dirname(dirname(__DIR__)).'/tlania-framework/framework/html';
 $modules = "$repo/modules";
 
 $failures = 0;
