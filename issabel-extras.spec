@@ -3,8 +3,8 @@
 Summary: Issabel Extras
 Name: issabel-extras
 Version: 5.0.0
-Release: 4
-License: GPL
+Release: 5
+License: GPL-2.0-only
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
 BuildArch: noarch
@@ -60,6 +60,9 @@ fi
 /usr/share/issabel/module_installer/%{name}-%{version}-%{release}
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-5
+- License tag in SPDX form (GPL-2.0-only), matching the license texts and source headers (license text file added).
+
 * Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-4
 - Meet: at most 100 invitation recipients per user and hour (counted in the
   module database); any user could mail without limit through the PBX.
