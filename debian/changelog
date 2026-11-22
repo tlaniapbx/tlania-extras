@@ -1,0 +1,13 @@
+tlania-extras (5.0.0.7) trixie; urgency=medium
+
+  * First Debian package (Phase 15, T15.4c). Version 5.0.0.7 continues the
+    RPM numbering (last RPM: 5.0.0-6, decision D24).
+  * Menus through the tlania-framework dpkg trigger (module.conf, D25):
+    the package no longer runs tlania-menumerge or tlania-menuremove.
+  * Data deleted only on purge (D40): the purge request for the framework
+    pass and meet.db, the database the Meet module creates at run time.
+  * Installer directory without version:
+    /usr/share/tlania/module_installer/tlania-extras.
+  * The Obsoletes/Provides of the old package name are dropped (R3).
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 05:35:09 -0600

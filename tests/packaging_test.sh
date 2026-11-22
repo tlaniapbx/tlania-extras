@@ -1,91 +1,90 @@
 #!/bin/bash
-# Comprobaciones estáticas de empaquetado y fuentes de tlania-extras (Tlania Meet) en EL10
-# (AlmaLinux 10, dnf, PHP 8.5).
-# Uso: bash tests/packaging_test.sh   (desde cualquier lugar; termina con 1 ante cualquier FAIL)
-#        EXTRAS_REPO=<otra copia> bash tests/packaging_test.sh
+# shellcheck disable=SC2016,SC2317,SC2034  # check() evaluates its condition text later, in eval (variables are read there)
+# Built .deb of tlania-extras (R2-R5, R9; T15.4c) plus static checks of the module sources.
+# Package checks read the package itself with dpkg-deb (no spec parsing). Packages:
+# $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh). Fails, never skips, when it is unset.
+# Usage: TLANIA_DEB_DIR=<dir with the .deb> bash tests/packaging_test.sh
 set -u
+top=$(cd "$(dirname "$0")/.." && pwd)
+MEET=$top/modules/meet
+pass=0; fail=0
+ok()  { pass=$((pass + 1)); echo "PASS: $*"; }
+bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
+check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
+finish() { echo "tests: pass=$pass fail=$fail"; [ "$fail" -eq 0 ]; exit $?; }
 
-REPO=${EXTRAS_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
-SPEC=$REPO/tlania-extras.spec
-MEET=$REPO/modules/meet
+# --- module sources (independent of the package) ----------------------------------------------
+sql_interp() { grep -rEq "VALUES \\('[^?]*\\\$" --include=*.php "$top/modules"; }
+csrf_forms() { grep -c "name='meet_csrf'" "$MEET/themes/default/new.tpl"; }
+mail_escaped() { grep -Fq "{\$emailcontent|escape:'html'}" "$MEET/themes/default/new.tpl"; }
+check "menu.xml: well-formed" 'php -r "exit(simplexml_load_file(\$argv[1]) === false ? 1 : 0);" "$top/menu.xml"'
+check "module: no PHPMailer" '! grep -rEiq "phpmailer/|new PHPMailer" "$top/modules"'
+check "module: no shell execution (exec, system, passthru, shell_exec, popen)" \
+    '! grep -rEq "(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(" --include=*.php "$top/modules"'
+check "module: no backtick operator" '! grep -rq "\`" --include=*.php "$top/modules"'
+check "module: no undefined FailedEventUpdateException" '! grep -rq FailedEventUpdateException "$top/modules"'
+check "module: no rand() for room ids" '! grep -rEq "(^|[^_a-z])rand\(" --include=*.php "$top/modules"'
+check "module: no SQL built by string interpolation" '! sql_interp'
+check "template: iframe src escaped" 'grep -Fq "src=\"https://issabel.video/{\$roomid|escape:" "$MEET/themes/default/new.tpl"'
+check "template: CSRF field in every form" '[ "$(csrf_forms)" -eq 3 ]'
+check "template: email content escaped in the textarea" 'mail_escaped'
+check "no setup/installer.php (installer=none)" '[ ! -e "$top/setup/installer.php" ]'
+while IFS= read -r f; do
+    check "php -l ${f#"$top"/}" 'php -l "$f"'
+done < <(find "$top/modules" "$top/tests" -name '*.php' -o -name '*.lang' | sort)
 
-fails=0
-pass() { echo "PASS: $*"; }
-fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
-# check "description" command...: PASS cuando el comando tiene éxito
-check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then pass "$d"; else fail "$d"; fi; }
-# refute "description" command...: PASS cuando el comando falla (patrón ausente)
-refute() { local d=$1; shift; if "$@" >/dev/null 2>&1; then fail "$d"; else pass "$d"; fi; }
+# --- the built package -------------------------------------------------------------------------
+P=tlania-extras
+[ -n "${TLANIA_DEB_DIR:-}" ] || { bad "TLANIA_DEB_DIR names the directory of the built packages"; finish; }
+ver=$(dpkg-parsechangelog -l "$top/debian/changelog" -S Version 2>/dev/null)
+deb=$TLANIA_DEB_DIR/${P}_${ver}_all.deb
+[ -f "$deb" ] || { bad "built package $(basename "$deb") in $TLANIA_DEB_DIR"; finish; }
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+dpkg-deb -c "$deb" | awk '{ print $1, $2, $6 }' | sed 's| \./| /|' > "$T/list"
+dpkg-deb -e "$deb" "$T/ctl"
+has()   { awk '{ print $3 }' "$T/list" | grep -qx "$1"; }
+field() { dpkg-deb -f "$deb" "$1"; }
+inst=/usr/share/tlania/module_installer/$P
 
-# Spec sin %changelog (el historial puede mencionar cosas eliminadas).
-BODY=$(sed '/^%changelog/,$d' "$SPEC")
-# Solo scriptlets (%pre, %post, %preun, ...), hasta %files.
-SCRIPTS=$(sed -n '/^%\(pre\|post\|preun\|postun\)\b/,/^%files/p' "$SPEC")
-# Solo la sección %files.
-FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
-
-# --- spec: dependencias ---
-refute "spec: no php-PHPMailer (not packaged for EL10)" grep -Eiq '^Requires(\([a-z,]+\))?:.*PHPMailer' <<<"$BODY"
-refute "spec: no file requires on /bin or /sbin paths" \
-    grep -Eq '^(Requires|Requires\([a-z,]+\)):[[:space:]]*/(s?bin)/' <<<"$BODY"
-check "spec: requires tlania-framework >= 5.0.0-7" \
-    grep -Eq '^Requires:[[:space:]]*tlania-framework[[:space:]]*>=[[:space:]]*5\.0\.0-7' <<<"$BODY"
-check "spec: %post requires tlania-framework (menumerge)" \
-    grep -Eq '^Requires\(post\):[[:space:]]*tlania-framework' <<<"$BODY"
-check "spec: %preun requires tlania-framework (menuremove)" \
-    grep -Eq '^Requires\(preun\):[[:space:]]*tlania-framework' <<<"$BODY"
-check "spec: requires php-pdo (meet.db)" grep -Eq '^Requires:[[:space:]]*php-pdo' <<<"$BODY"
-check "spec: a sendmail provider is recommended" grep -Eq '^Recommends:[[:space:]]*postfix' <<<"$BODY"
-refute "spec: no BuildRoot tag" grep -Eq '^BuildRoot:' <<<"$BODY"
-
-# --- spec: scriptlets ---
-refute "spec: no /tmp/ paths" grep -q '/tmp/' <<<"$BODY"
-refute "spec: no /tmp/new_module" grep -q 'new_module' <<<"$BODY"
-refute "spec: no installer.php run as root" grep -q 'installer\.php' <<<"$SCRIPTS"
-refute "spec: no backtick command substitution in scriptlets" grep -q '`' <<<"$SCRIPTS"
-refute "spec: no chown in scriptlets" grep -Eq '(^|[[:space:]])chown[[:space:]]' <<<"$SCRIPTS"
-refute "spec: no unescaped rpm query tags in scriptlets" grep -Eq "[^%]%\{(VERSION|RELEASE|NAME)\}" <<<"$SCRIPTS"
-check "spec: %post runs tlania-menumerge on menu.xml" grep -Eq 'tlania-menumerge "\$pathModule/menu.xml"' <<<"$SCRIPTS"
-check "spec: %preun removes the menus only on erase" grep -Eq 'tlania-menuremove "%\{modname\}"' <<<"$SCRIPTS"
-# D5: the renamed package replaces the package of the old name on upgrade
-check "spec: Release 6" grep -Eq '^Release:[[:space:]]*6$' <<<"$BODY"
-check "spec: Obsoletes issabel-extras < %{version}-%{release}" grep -Eqx 'Obsoletes:[[:space:]]*issabel-extras < %\{version\}-%\{release\}' <<<"$BODY"
-check "spec: Provides issabel-extras = %{version}-%{release}" grep -Eqx 'Provides:[[:space:]]*issabel-extras = %\{version\}-%\{release\}' <<<"$BODY"
-check "spec: changelog entry for 5.0.0-6" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-6$' "$SPEC"
-check "spec: changelog rename entry text" \
-    grep -Fqx -- "- Renamed from $(sed -n 's/^Obsoletes:[[:space:]]*\([^ ]*\) <.*/\1/p' <<<"$BODY"); part of Tlania 0.1.0 alpha." "$SPEC"
-check "spec: changelog entry for 5.0.0-2" grep -Eq '^\* .* - 5\.0\.0-2$' "$SPEC"
-
-# --- spec: %files ---
-refute "%files: does not claim /var/www/html/*" grep -Eq '^(%\{_localstatedir\}|/var)/www/html/\*' <<<"$FILES"
-refute "%files: no module_installer/* glob" grep -Eq '^/usr/share/tlania/module_installer/\*' <<<"$FILES"
-check "%files: owns the meet module" grep -Eq '^/var/www/html/modules/meet$' <<<"$FILES"
-check "%files: owns its module_installer directory only" \
-    grep -Eq '^/usr/share/tlania/module_installer/%\{name\}-%\{version\}-%\{release\}$' <<<"$FILES"
-refute "setup: no installer.php left" test -e "$REPO/setup/installer.php"
-
-# --- menu.xml ---
-check "menu.xml: well-formed" php -r 'exit(simplexml_load_file($argv[1]) === false ? 1 : 0);' "$REPO/menu.xml"
-
-# --- fuentes del módulo ---
-refute "module: no PHPMailer" grep -rEiq "phpmailer/|new PHPMailer" "$REPO/modules"
-refute "module: no shell execution (exec, system, passthru, shell_exec, popen)" \
-    grep -rEq '(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(' --include=*.php "$REPO/modules"
-refute "module: no backtick operator" grep -rq '`' --include=*.php "$REPO/modules"
-refute "module: no undefined FailedEventUpdateException" grep -rq 'FailedEventUpdateException' "$REPO/modules"
-refute "module: no rand() for room ids" grep -rEq '(^|[^_a-z])rand\(' --include=*.php "$REPO/modules"
-refute "module: no SQL built by string interpolation" grep -rEq "VALUES \('[^?]*\\\$" --include=*.php "$REPO/modules"
-check "template: iframe src escaped" grep -Fq 'src="https://issabel.video/{$roomid|escape:' "$MEET/themes/default/new.tpl"
-check "template: CSRF field in every form" \
-    test "$(grep -c "name='meet_csrf'" "$MEET/themes/default/new.tpl")" -eq 3
-check "template: email content escaped in the textarea" grep -Fq "{\$emailcontent|escape:'html'}" "$MEET/themes/default/new.tpl"
-
-for f in $(find "$REPO/modules" "$REPO/setup" "$REPO/tests" -name '*.php' -o -name '*.lang' 2>/dev/null); do
-    check "php -l ${f#"$REPO"/}" php -l "$f"
+# control fields (D24, R2, R3)
+check "version continues the RPM line (5.0.0-6 -> 5.0.0.7 or later)" 'dpkg --compare-versions "$ver" ge 5.0.0.7'
+check "changelog distribution trixie" '[ "$(dpkg-parsechangelog -l "$top/debian/changelog" -S Distribution)" = trixie ]'
+check "source format 3.0 (native)" '[ "$(cat "$top/debian/source/format")" = "3.0 (native)" ]'
+check "Architecture: all" '[ "$(field Architecture)" = all ]'
+check "Section: web" '[ "$(field Section)" = web ]'
+dep=$(field Depends)
+for p in tlania-framework tlania-config-helpers php8.4-sqlite3; do
+    check "Depends names $p" 'tr "," "\n" <<< "$dep" | grep -qE "^ *$p( |\$)"'
 done
-if command -v node >/dev/null 2>&1; then
-    check "node --check modules/meet/themes/default/js/javascript.js" node --check "$MEET/themes/default/js/javascript.js"
-fi
+check "Depends: tlania-framework (>= 5.0.0.31) (corrected module trigger)" 'grep -q "tlania-framework (>= 5.0.0.31)" <<< "$dep"'
+check "Recommends: postfix (invitations through sendmail)" 'tr "," "\n" <<< "$(field Recommends)" | grep -qE "^ *postfix\$"'
+check "Recommends: php8.4-mbstring (RFC 2047 headers)" 'tr "," "\n" <<< "$(field Recommends)" | grep -qE "^ *php8.4-mbstring\$"'
 
-if [ "$fails" -eq 0 ]; then echo "ALL PASS"; else echo "$fails FAILED"; fi
-[ "$fails" -eq 0 ]
+# contents (R7, R9, D25)
+check "installer directory without version: menu.xml and module.conf" 'has "$inst/menu.xml" && has "$inst/module.conf"'
+check "module files under /var/www/html/modules/meet" 'has /var/www/html/modules/meet/index.php'
+check "package owns nothing else under /var/www/html" '! awk "{print \$3}" "$T/list" | grep -E "^/var/www/html/" | grep -vqE "^/var/www/html/(modules/?|modules/meet(/.*)?)?\$"'
+modconf=$(dpkg-deb --fsys-tarfile "$deb" | tar -xO ".$inst/module.conf")
+check "module.conf: menu_remove=extras" 'grep -qx "menu_remove=extras" <<< "$modconf"'
+check "module.conf: installer=none" 'grep -qx "installer=none" <<< "$modconf"'
+check "module.conf: no database (meet.db is created by the module)" 'grep -qx "db=" <<< "$modconf"'
+check "R9: nothing under /usr/local, /tftpboot or /etc/init.d" '! awk "{print \$3}" "$T/list" | grep -qE "^/(usr/local|tftpboot|etc/init\.d)(/|$)"'
+check "R7: every file root:root in the archive" '! awk "\$2 != \"root/root\"" "$T/list" | grep -q .'
+check "no world-writable file" '! awk "\$1 ~ /^-.......w/" "$T/list" | grep -q .'
+check "no executable file (menu.xml and templates are data)" '! awk "\$1 ~ /^-..x/" "$T/list" | grep -q .'
+check "no conffiles" '[ ! -s "$T/ctl/conffiles" ]'
+check "no triggers file (a module never declares interest, R5)" '[ ! -e "$T/ctl/triggers" ]'
+
+# maintainer scripts (R4, R5): only the postrm purge request
+check "no postinst/prerm of its own (debhelper adds none either)" '[ ! -e "$T/ctl/postinst" ] && [ ! -e "$T/ctl/prerm" ]'
+for s in preinst postinst prerm postrm; do
+    [ -f "$T/ctl/$s" ] || continue
+    check "$s: shellcheck -s sh clean" 'shellcheck -s sh "$T/ctl/$s"'
+    check "$s: set -e" 'grep -qx "set -e" "$T/ctl/$s"'
+    check "$s: never runs the menu/DB tools (R5)" '! grep -qE "tlania-(menumerge|menuremove|dbprocess)|installer\.php" "$T/ctl/$s"'
+done
+check "postrm purge files the purge request and activates the trigger" \
+    'grep -q "$P.purge" "$T/ctl/postrm" && grep -q "dpkg-trigger --no-await /usr/share/tlania/module_installer" "$T/ctl/postrm"'
+check "postrm purge deletes meet.db (created by the module outside db.info)" 'grep -q "rm -f /var/www/db/meet.db" "$T/ctl/postrm"'
+check "postrm handles every case of \$1 (R4)" 'grep -qE "remove\|upgrade\|failed-upgrade\|abort-install\|abort-upgrade\|disappear\)" "$T/ctl/postrm"'
+finish

@@ -1,0 +1,3 @@
+modules/meet var/www/html/modules
+menu.xml usr/share/tlania/module_installer/tlania-extras
+module.conf usr/share/tlania/module_installer/tlania-extras

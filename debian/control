@@ -1,0 +1,28 @@
+Source: tlania-extras
+Section: web
+Priority: optional
+Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/tlaniapbx/tlania-extras
+Vcs-Browser: https://github.com/tlaniapbx/tlania-extras
+Vcs-Git: https://github.com/tlaniapbx/tlania-extras.git -b debian13
+
+Package: tlania-extras
+Architecture: all
+Depends: ${misc:Depends},
+         php8.4-sqlite3,
+         tlania-config-helpers (>= 5.0.0.10),
+         tlania-framework (>= 5.0.0.31)
+Recommends: php8.4-mbstring,
+            postfix
+Description: Meet video conference module of the Tlania web interface
+ Adds the Extras menu with Tlania Meet to the Tlania web interface: an
+ administrator or user creates a video conference room, sends the
+ invitations by email and joins the room inside the interface.
+ .
+ The rooms are hosted on the third-party service https://issabel.video,
+ which this package neither installs nor controls; the invitations leave
+ through the local sendmail command (postfix is recommended). The module
+ keeps its rooms and the invitation counters in /var/www/db/meet.db.

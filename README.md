@@ -31,11 +31,12 @@ Modernización (rama `modernization`)
 Este fork porta el módulo a **AlmaLinux 10 + PHP 8.5 (Remi)**, junto con los forks `framework`,
 `firstboot`, `config_helpers`, `tlaniaPBX`, `pbx` y `system`.
 
-- **Empaquetado:** sin copias en `/tmp/new_module` ni instalador ejecutado como root (el antiguo
-  `setup/installer.php` estaba vacío). El `%post` solo registra el menú; `meet.db` la crea el
-  propio módulo. El RPM solo es dueño de `/var/www/html/modules/meet` y de su directorio en
-  `module_installer` (antes reclamaba `/var/www/html/*`). Requiere
-  `tlania-framework >= 5.0.0-7` y `php-pdo`; recomienda `postfix` y `php-mbstring`.
+- **Empaquetado:** paquete Debian `tlania-extras` (rama `debian13`, `debian/`). Instala
+  `/var/www/html/modules/meet` y su directorio `/usr/share/tlania/module_installer/tlania-extras/`
+  (`menu.xml` y `module.conf`). El paquete no ejecuta `tlania-menumerge` ni `tlania-menuremove`:
+  el activador de `tlania-framework` lee `module.conf` y agrega o quita el menú. `meet.db` la crea
+  el propio módulo; al quitar el paquete se conserva y solo `purge` la borra. Depende de
+  `tlania-framework (>= 5.0.0.31)` y `php8.4-sqlite3`; recomienda `postfix` y `php8.4-mbstring`.
 - **Correo:** sin PHPMailer (no está empaquetado para EL10). Las invitaciones salen por
   `/usr/sbin/sendmail -t -i`, lanzado sin shell, con cabeceras RFC 2047, igual que
   `tlania-agenda`. Cada destinatario se valida; se aceptan como máximo 20 por envío
@@ -48,8 +49,22 @@ Este fork porta el módulo a **AlmaLinux 10 + PHP 8.5 (Remi)**, junto con los fo
   guardar la plantilla del correo; los demás grupos solo crean salas, se unen e invitan dentro
   del límite.
 
-**Pruebas:** `php tests/meet_test.php` (usa el checkout de `framework` vecino) y
-`bash tests/packaging_test.sh`.
+**Pruebas:** `php tests/meet_test.php` (usa el checkout de `tlania-framework` vecino),
+`TLANIA_DEB_DIR=<directorio con el .deb> bash tests/packaging_test.sh` y, como root sobre el
+paquete instalado, `bash tests/deb_lifecycle_test.sh`.
+
+Construcción e instalación en Debian 13
+----
+
+```sh
+sudo apt-get build-dep ./
+dpkg-buildpackage -us -uc -b
+sudo apt-get install ../tlania-extras_*_all.deb
+```
+
+La CI (`.github/workflows/deb13.yml`, `.github/ci/deb13.sh`) construye también
+`tlania-config-helpers` y `tlania-framework` desde los repositorios vecinos, revisa el paquete
+con lintian, lo instala y ejecuta las pruebas.
 
 
 License

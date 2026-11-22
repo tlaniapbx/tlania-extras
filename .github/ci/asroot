@@ -1,0 +1,1 @@
+tests/deb_lifecycle_test.sh   # menu rows after the module pass, remove/reinstall/purge with dpkg
