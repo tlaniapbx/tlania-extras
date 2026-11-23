@@ -1,76 +1,84 @@
-```
-  ___               _          _ 
- |_ _|___ ___  __ _| |__   ___| |
-  | |/ __/ __|/ _` | '_ \ / _ \ |
-  | |\__ \__ \ (_| | |_) |  __/ |
- |___|___/___/\__,_|_.__/ \___|_|
-```
+<p align="center">
+  <img src="docs/images/tlania-logo.webp" alt="Logotipo oficial de Tlania: Tania junto al emblema de la T, la pirámide y la serpiente emplumada" width="360">
+</p>
 
-Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+<h1 align="center">Extras de Tlania</h1>
 
-Usa como núcleo el software de PBX de código abierto [Asterisk©](http://www.asterisk.org/ "Página de Asterisk").
+<p align="center">
+  <strong>Complementos de la central, empezando por las videoconferencias.</strong><br>
+  Parte de <strong>Tlania</strong> · Basado en <strong>Issabel 5</strong> · Software libre<br>
+  <strong>Versión 0.1.0-alpha.2 (alfa)</strong>
+</p>
 
-Extras
-----
+> **Versión alfa.** Tlania está en su primera etapa pública de pruebas: ya funciona de punta a
+> punta, pero todavía puede cambiar y tener errores. Recomendamos probarla en equipos de prueba
+> y no en una central que esté dando servicio. Los comentarios y reportes de errores son
+> bienvenidos.
 
-Extras para Tlania. Contiene el módulo **Tlania Meet** (menú Extras → Tlania Meet): crea una
-sala de videoconferencia, envía las invitaciones por correo y muestra la sala dentro de la
-interfaz.
+<p align="center">
+  <img src="docs/images/cenefa-greca-escalonada-01.webp" alt="" width="820">
+</p>
 
-### Dependencia de un servicio externo
+## ¿Qué es?
+
+**Extras** agrega funciones complementarias a la consola web. Hoy incluye **Tlania Meet**:
+videoconferencias que se crean con un clic y se abren dentro de la propia consola.
+
+## ¿Qué permite hacer?
+
+- **Crear una sala** de videoconferencia y entrar desde la consola web.
+- **Invitar por correo** a participantes internos o externos.
+- **Plantilla de invitación** editable por el administrador.
+
+## Servicio externo
 
 Las salas se alojan en **https://issabel.video** (basado en [MiroTalk](https://sfu.mirotalk.com/)),
-un servicio de terceros que este paquete no instala ni controla. El navegador del usuario carga
-la sala en un `iframe` desde ese dominio y los invitados entran por el enlace del correo. Sin
-acceso a Internet, o si el servicio deja de estar disponible, el módulo no puede abrir salas.
-El identificador de sala viaja en la URL: cualquiera que lo conozca puede entrar.
+un servicio de terceros que Tlania no instala ni controla. Sin acceso a Internet, o si el
+servicio deja de estar disponible, no se pueden abrir salas. Cualquiera que conozca el enlace
+de una sala puede entrar.
 
-Modernización (rama `modernization`)
+## Dentro de Tlania
+
+Aparece en el menú Extras → Tlania Meet de la consola web.
+
+Como todo Tlania, habla español de México de serie: los mensajes de voz que escuchan quienes
+llaman los pone **Tania**, la mascota del proyecto (ver [tlania-sounds-es-mx](https://github.com/tlaniapbx/tlania-sounds-es-mx)).
+
+## Cómo obtenerlo
+
+Viene incluido en Tlania. Se instala con la **imagen de instalación (ISO)** o con la
+**instalación por red** sobre un Debian 13 recién instalado; las instrucciones, descargas y el
+manual del usuario están en [tlania-distro](https://github.com/tlaniapbx/tlania-distro). Una vez instalado se administra desde el
+navegador y se mantiene al día con las actualizaciones del sistema.
+
+## Sobre qué funciona
+
+Tlania usa una base moderna y con soporte a largo plazo: **Debian 13**, **Asterisk 24 LTS**,
+**PHP 8.4** y **MariaDB**.
+
+Tlania sigue [Versionado Semántico](https://semver.org/lang/es/): la versión actual es una alfa
+y **1.0.0** será la primera estable; los detalles están en el README de
+[tlania-distro](https://github.com/tlaniapbx/tlania-distro#versiones).
+
+## Basado en Issabel 5
+
+Este componente continúa el trabajo de **Issabel 5**. Se conservan las licencias y los avisos
+de autoría del software original; el proyecto se renovó para una plataforma actual y lleva
+ahora el nombre de Tlania.
+
+## El proyecto Tlania
+
+Extras de Tlania es una de las piezas del proyecto, que vive en [github.com/tlaniapbx](https://github.com/tlaniapbx): la consola
+web ([tlaniaPBX](https://github.com/tlaniapbx/tlaniaPBX)), los módulos (reportes, seguridad, correo, sistema y más), el motor de
+telefonía, las voces de Tania y la distribución completa con su instalador y su manual
+([tlania-distro](https://github.com/tlaniapbx/tlania-distro)).
+
+**Para desarrolladores:** la guía para contribuir está en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Licencia
 ----
 
-Este fork porta el módulo a **AlmaLinux 10 + PHP 8.5 (Remi)**, junto con los forks `framework`,
-`firstboot`, `config_helpers`, `tlaniaPBX`, `pbx` y `system`.
-
-- **Empaquetado:** paquete Debian `tlania-extras` (rama `debian13`, `debian/`). Instala
-  `/var/www/html/modules/meet` y su directorio `/usr/share/tlania/module_installer/tlania-extras/`
-  (`menu.xml` y `module.conf`). El paquete no ejecuta `tlania-menumerge` ni `tlania-menuremove`:
-  el activador de `tlania-framework` lee `module.conf` y agrega o quita el menú. `meet.db` la crea
-  el propio módulo; al quitar el paquete se conserva y solo `purge` la borra. Depende de
-  `tlania-framework (>= 5.0.0.31)` y `php8.4-sqlite3`; recomienda `postfix` y `php8.4-mbstring`.
-- **Correo:** sin PHPMailer (no está empaquetado para EL10). Las invitaciones salen por
-  `/usr/sbin/sendmail -t -i`, lanzado sin shell, con cabeceras RFC 2047, igual que
-  `tlania-agenda`. Cada destinatario se valida; se aceptan como máximo 20 por envío
-  (`max_recipients` en `configs/default.conf.php`).
-- **PHP 8.5:** sin la excepción inexistente `FailedEventUpdateException`, identificadores de sala
-  con `random_int()`, consultas a `meet.db` con sentencias preparadas.
-- **Seguridad:** todas las acciones van por POST con un token CSRF de sesión; el identificador de
-  sala se valida con `^[A-Za-z0-9_-]{1,64}$` antes de llegar al `iframe` (antes había un XSS
-  reflejado); la salida de la plantilla se escapa; solo el grupo administrador puede ver y
-  guardar la plantilla del correo; los demás grupos solo crean salas, se unen e invitan dentro
-  del límite.
-
-**Pruebas:** `php tests/meet_test.php` (usa el checkout de `tlania-framework` vecino),
-`TLANIA_DEB_DIR=<directorio con el .deb> bash tests/packaging_test.sh` y, como root sobre el
-paquete instalado, `bash tests/deb_lifecycle_test.sh`.
-
-Construcción e instalación en Debian 13
-----
-
-```sh
-sudo apt-get build-dep ./
-dpkg-buildpackage -us -uc -b
-sudo apt-get install ../tlania-extras_*_all.deb
-```
-
-La CI (`.github/workflows/deb13.yml`, `.github/ci/deb13.sh`) construye también
-`tlania-config-helpers` y `tlania-framework` desde los repositorios vecinos, revisa el paquete
-con lintian, lo instala y ejecuta las pruebas.
-
-
-License
-----
-
-GPLv2 or Later
+GPLv2 o posterior. Texto oficial del aviso de licencia:
 
 >This program is free software; you can redistribute it and/or
 >modify it under the terms of the GNU General Public License
@@ -85,11 +93,29 @@ GPLv2 or Later
 >You should have received a copy of the GNU General Public License
 >along with this program; if not, write to the Free Software
 >Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-- Meet: como máximo 100 destinatarios de invitación por usuario y por hora (contados en la base del módulo); antes cualquier usuario podía enviar correos sin límite a través de la central.
 
-Créditos y licencia
+Ver también `LICENSE`, `NOTICE` y las cabeceras de cada archivo.
+
+Los componentes de terceros incluidos conservan su propia licencia; la lista completa, con
+sus versiones y licencias, está en `THIRD_PARTY.md`.
+
+Aviso sobre terceros
 ----
 
-Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cada archivo).
+Todos los nombres de productos y empresas son marcas comerciales™ o marcas registradas® de sus
+respectivos titulares; su uso no implica afiliación ni respaldo. ASTERISK y DAHDI son marcas
+registradas de Digium, Inc.
 
-La modernización de esta versión (AlmaLinux 10, PHP 8.5, Asterisk 24 y MariaDB 11.8) fue realizada por **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)).
+Créditos
+----
+
+Tlania está basada en [Issabel 5](https://www.issabel.org/) y es software de código abierto.
+Este repositorio conserva las licencias y los avisos de copyright del software original.
+
+Tlania es desarrollada por **Evert Daniel Romero Garrido**
+([taniapbx@gmail.com](mailto:taniapbx@gmail.com)).
+
+Para agilizar su construcción, el proyecto se apoyó en **Claude Opus 5.5** a través de
+**Claude Code**, como asistente en: la actualización del código, la adaptación a la plataforma
+actual, el empaquetado, las pruebas automáticas, la revisión de seguridad, el instalador, la
+migración desde Issabel 5 y la documentación.
