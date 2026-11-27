@@ -1,3 +1,10 @@
+tlania-extras (5.0.0.9) trixie; urgency=medium
+
+  * New test tests/lang_es_coverage_test.php fails when a string the Meet
+    page passes to _tr() has no Spanish entry.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 09:27:14 +0000
+
 tlania-extras (5.0.0.8) trixie; urgency=medium
 
   * Maintainer is the official project identity (FX-51); Homepage, Vcs and
