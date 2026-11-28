@@ -1,0 +1,127 @@
+version = 1
+
+# REUSE.toml: covers only files that carry no SPDX tag. precedence = "closest": a tag inside
+# a file always wins; this file never overrides a file header. Generated from the evidence
+# named in each block (see COPYRIGHT.md, THIRD_PARTY.md, docs/legal/PROVENANCE.md).
+# LicenseRef-Tlania-Unresolved = license not determined; no license is granted or implied. No license is
+# assigned to a file only because of a repository-level label (NOTICE, README, debian/copyright).
+
+# vendored: own notice: 'either version 2 of the License, or (at your option) any later version' (js:8)
+[[annotations]]
+path = [
+  "modules/meet/themes/default/js/jquery-te-1.4.0.min.js",
+]
+precedence = "closest"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# vendored: own notice: 'jQuery TE is provided under the MIT LICENSE'
+[[annotations]]
+path = [
+  "modules/meet/themes/default/css/jquery-te-1.4.0.css",
+]
+precedence = "closest"
+SPDX-License-Identifier = "MIT"
+
+# media: no license evidence per file (MEDIA-LICENSE-COMPLIANCE.md; never assigned automatically)
+[[annotations]]
+path = [
+  "docs/images/cenefa-greca-escalonada-01.webp",
+  "docs/images/tlania-logo.webp",
+  "modules/meet/images/es_hlp_asterisk_cli.png",
+  "modules/meet/images/hlp_asterisk_cli.png",
+  "modules/meet/images/pbx_tools_asterisk_cli.png",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+# no license statement in the file (S19: no header, no license assigned)
+[[annotations]]
+path = [
+  ".github/ci/asroot",
+  ".github/ci/deb13.sh",
+  ".github/ci/deps",
+  ".github/ci/siblings",
+  ".github/workflows/deb13.yml",
+  ".gitleaks.toml",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "THIRD_PARTY.md",
+  "debian/changelog",
+  "debian/control",
+  "debian/copyright",
+  "debian/rules",
+  "debian/source/format",
+  "debian/tlania-extras.install",
+  "debian/tlania-extras.lintian-overrides",
+  "debian/tlania-extras.postrm",
+  "menu.xml",
+  "module.conf",
+  "modules/meet/help/en.hlp",
+  "modules/meet/help/es.hlp",
+  "modules/meet/help/uk.hlp",
+  "modules/meet/themes/default/js/javascript.js",
+  "modules/meet/themes/default/new.tpl",
+  "tests/deb_lifecycle_test.sh",
+  "tests/deb_relations_test.sh",
+  "tests/jquery3_compat_test.php",
+  "tests/lang_es_coverage_test.php",
+  "tests/meet_test.php",
+  "tests/no_external_endpoints_test.sh",
+  "tests/no_issabel/no_issabel_check.py",
+  "tests/no_issabel_test.sh",
+  "tests/packaging_test.sh",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+# no license statement in the file (S19: no header, no license assigned)
+[[annotations]]
+path = [
+  "NOTICE",
+  "tests/no_issabel/keep.txt",
+]
+precedence = "closest"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+# own notice: 'subject to the General Public License (GPL) Version 2' with no later-version clause (S19); non-standard wording pending legal review
+[[annotations]]
+path = [
+  "COPYRIGHT.md",
+  "docs/legal/PROVENANCE.md",
+  "modules/meet/lang/bg.lang",
+  "modules/meet/lang/ca.lang",
+  "modules/meet/lang/el.lang",
+  "modules/meet/lang/en.lang",
+  "modules/meet/lang/es.lang",
+  "modules/meet/lang/fa.lang",
+  "modules/meet/lang/fr.lang",
+  "modules/meet/lang/hr.lang",
+  "modules/meet/lang/hu.lang",
+  "modules/meet/lang/it.lang",
+  "modules/meet/lang/ja.lang",
+  "modules/meet/lang/ru.lang",
+  "modules/meet/lang/sv.lang",
+  "modules/meet/lang/uk.lang",
+]
+precedence = "closest"
+SPDX-License-Identifier = "GPL-2.0-only"
+
+# own notice: 'subject to the General Public License (GPL) Version 2' with no later-version clause (S19); non-standard wording pending legal review
+[[annotations]]
+path = [
+  "README.md",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "GPL-2.0-only"
+
+# unresolved: image; no license evidence recorded (media-inventory.csv)
+[[annotations]]
+path = [
+  "modules/meet/themes/default/css/jquery-te.png",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
