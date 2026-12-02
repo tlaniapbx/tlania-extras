@@ -24,7 +24,7 @@
  * Prueba de regresión del módulo Tlania Meet (tlania-extras) en PHP 8.5
  * y EL10.
  *
- * Covered:
+ * Cubre:
  *  - Id de sala: un id unido que no cumpla ^[A-Za-z0-9_-]{1,64}$ nunca llega al
  *    iframe de issabel.video (XSS reflejado), los ids generados sí lo cumplen.
  *  - CSRF: toda acción necesita POST y el token de sesión (sin correo, sin unirse,
@@ -87,7 +87,7 @@ function section($name, callable $fn)
         implode("\n  ", $GLOBALS['php_messages']));
 }
 
-/* ----------------------------------------------------------------- fakes */
+/* ----------------------------------------------------------------- simulaciones */
 
 $acl_users = array('alice' => array(2, 'alice', 'Alice Liddell', '101'),
                    'admin' => array(1, 'admin', "Boss\r\nBcc: evil@example.com", ''));
@@ -112,7 +112,7 @@ class paloACL
     }
 }
 
-/* ------------------------------------------------------------ environment */
+/* ------------------------------------------------------------ entorno */
 
 if (!is_file("$framework/libs/TlaniaSmarty.class.php")) {
     check("framework checkout (modernization) found at $framework", FALSE, 'set EXTRAS_FRAMEWORK');

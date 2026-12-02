@@ -1,14 +1,14 @@
 #!/bin/sh
-# postrm of tlania-extras (R4, R5, D40). remove and upgrade keep every database and file
-# (the framework pass takes the menus out on remove). purge asks the framework pass to
-# finish the module record and deletes meet.db, the database the Meet module creates at
-# run time (no db.info declares it). Nothing else is assumed installed here (R4).
+# postrm de tlania-extras. remove y upgrade conservan todas las bases de datos y archivos
+# (la fase del framework retira los menús al remover). purge solicita a la fase del framework
+# concluir el registro del módulo y elimina meet.db, la base de datos que el módulo Meet crea en
+# tiempo de ejecución (ningún db.info la declara). No se asume que haya nada más instalado aquí.
 set -e
 
 case "$1" in
     purge)
         rm -f /var/www/db/meet.db
-        # T15.2b: purge request for the tlania-framework pass (D40: data only on purge)
+        # solicitud de purga para la fase del framework tlania-framework (los datos se eliminan solo al purgar)
         if [ -d /var/lib/tlania/modules ]; then
             : > /var/lib/tlania/modules/tlania-extras.purge
             if command -v dpkg-trigger >/dev/null; then

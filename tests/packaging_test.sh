@@ -18,11 +18,11 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# shellcheck disable=SC2016,SC2317,SC2034  # check() evaluates its condition text later, in eval (variables are read there)
-# Built .deb of tlania-extras (R2-R5, R9; T15.4c) plus static checks of the module sources.
-# Package checks read the package itself with dpkg-deb (no spec parsing). Packages:
-# $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh). Fails, never skips, when it is unset.
-# Usage: TLANIA_DEB_DIR=<dir with the .deb> bash tests/packaging_test.sh
+# shellcheck disable=SC2016,SC2317,SC2034  # check() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
+# .deb construido de tlania-extras más verificaciones estáticas de las fuentes del módulo.
+# Las verificaciones del paquete leen el propio paquete con dpkg-deb (sin analizar el spec). Paquetes:
+# $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh). Falla, nunca omite, cuando no está definido.
+# Uso: TLANIA_DEB_DIR=<directorio con el .deb> bash tests/packaging_test.sh
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd)
 MEET=$top/modules/meet
@@ -32,7 +32,7 @@ bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
 check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 finish() { echo "tests: pass=$pass fail=$fail"; [ "$fail" -eq 0 ]; exit $?; }
 
-# --- module sources (independent of the package) ----------------------------------------------
+# --- fuentes del módulo (independientes del paquete) ----------------------------------------------
 sql_interp() { grep -rEq "VALUES \\('[^?]*\\\$" --include=*.php "$top/modules"; }
 csrf_forms() { grep -c "name='meet_csrf'" "$MEET/themes/default/new.tpl"; }
 mail_escaped() { grep -Fq "{\$emailcontent|escape:'html'}" "$MEET/themes/default/new.tpl"; }
@@ -52,7 +52,7 @@ while IFS= read -r f; do
     check "php -l ${f#"$top"/}" 'php -l "$f"'
 done < <(find "$top/modules" "$top/tests" -name '*.php' -o -name '*.lang' | sort)
 
-# --- the built package -------------------------------------------------------------------------
+# --- el paquete construido -------------------------------------------------------------------------
 P=tlania-extras
 [ -n "${TLANIA_DEB_DIR:-}" ] || { bad "TLANIA_DEB_DIR names the directory of the built packages"; finish; }
 ver=$(dpkg-parsechangelog -l "$top/debian/changelog" -S Version 2>/dev/null)
@@ -65,7 +65,7 @@ has()   { awk '{ print $3 }' "$T/list" | grep -qx "$1"; }
 field() { dpkg-deb -f "$deb" "$1"; }
 inst=/usr/share/tlania/module_installer/$P
 
-# control fields (D24, R2, R3)
+# campos de control
 check "version continues the RPM line (5.0.0-6 -> 5.0.0.7 or later)" 'dpkg --compare-versions "$ver" ge 5.0.0.7'
 check "changelog distribution trixie" '[ "$(dpkg-parsechangelog -l "$top/debian/changelog" -S Distribution)" = trixie ]'
 check "source format 3.0 (native)" '[ "$(cat "$top/debian/source/format")" = "3.0 (native)" ]'
@@ -79,7 +79,7 @@ check "Depends: tlania-framework (>= 5.0.0.31) (corrected module trigger)" 'grep
 check "Recommends: postfix (invitations through sendmail)" 'tr "," "\n" <<< "$(field Recommends)" | grep -qE "^ *postfix\$"'
 check "Recommends: php8.4-mbstring (RFC 2047 headers)" 'tr "," "\n" <<< "$(field Recommends)" | grep -qE "^ *php8.4-mbstring\$"'
 
-# contents (R7, R9, D25)
+# contenido
 check "installer directory without version: menu.xml and module.conf" 'has "$inst/menu.xml" && has "$inst/module.conf"'
 check "module files under /var/www/html/modules/meet" 'has /var/www/html/modules/meet/index.php'
 check "package owns nothing else under /var/www/html" '! awk "{print \$3}" "$T/list" | grep -E "^/var/www/html/" | grep -vqE "^/var/www/html/(modules/?|modules/meet(/.*)?)?\$"'
@@ -94,7 +94,7 @@ check "no executable file (menu.xml and templates are data)" '! awk "\$1 ~ /^-..
 check "no conffiles" '[ ! -s "$T/ctl/conffiles" ]'
 check "no triggers file (a module never declares interest, R5)" '[ ! -e "$T/ctl/triggers" ]'
 
-# maintainer scripts (R4, R5): only the postrm purge request
+# scripts de mantenedor: solo la solicitud de purga de postrm
 check "no postinst/prerm of its own (debhelper adds none either)" '[ ! -e "$T/ctl/postinst" ] && [ ! -e "$T/ctl/prerm" ]'
 for s in preinst postinst prerm postrm; do
     [ -f "$T/ctl/$s" ] || continue
