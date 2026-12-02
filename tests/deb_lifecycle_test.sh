@@ -18,13 +18,13 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# shellcheck disable=SC2016,SC2317,SC2034  # check() evaluates its condition text later, in eval (variables are read there)
-# Installed tlania-extras and its dpkg lifecycle (T15.4c Verify, D25, D40) on the package that
-# .github/ci/deb13.sh installed: the tlania-framework pass created the menu rows; remove takes
-# the rows out and keeps meet.db; a reinstall runs "update", never "install"; purge deletes
-# meet.db and the module record. Runs as root (.github/ci/asroot) with the built package in
-# $TLANIA_DEB_DIR and leaves it installed again.
-# Usage: TLANIA_DEB_DIR=<dir with the .deb> bash tests/deb_lifecycle_test.sh
+# shellcheck disable=SC2016,SC2317,SC2034  # check() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
+# tlania-extras instalado y su ciclo de vida de dpkg sobre el paquete que
+# .github/ci/deb13.sh instaló: la fase de tlania-framework creó las filas de menú; remove retira
+# las filas y conserva meet.db; una reinstalación ejecuta "update", nunca "install"; purge elimina
+# meet.db y el registro del módulo. Se ejecuta como root (.github/ci/asroot) con el paquete construido en
+# $TLANIA_DEB_DIR y lo deja instalado de nuevo.
+# Uso: TLANIA_DEB_DIR=<directorio con el .deb> bash tests/deb_lifecycle_test.sh
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd)
 pass=0; fail=0
@@ -46,7 +46,7 @@ status() { dpkg-query -W -f='${db:Status-Status}' "$P" 2>/dev/null; }
 cleanup() { [ "$(status)" = installed ] || dpkg -i "$deb" >/dev/null 2>&1; rm -rf "$T"; }
 trap cleanup EXIT
 
-# tlania-menuremove needs the profile tables of tlania-system (not installed here; guide 6.4)
+# tlania-menuremove necesita las tablas de perfiles de tlania-system (no instalado aquí)
 if [ -z "$(sqlite3 /var/www/db/acl.db "select name from sqlite_master where name='acl_user_profile'")" ]; then
     runuser -u asterisk -- sqlite3 /var/www/db/acl.db "CREATE TABLE IF NOT EXISTS acl_profile_properties (id_profile INTEGER NOT NULL,
         property VARCHAR(32) NOT NULL, value VARCHAR(256), PRIMARY KEY (id_profile, property));
@@ -64,7 +64,7 @@ check "module record = installed version" '[ "$(cat "$STATE/$P.version")" = "$ve
 check "tlania-module-sync --check exits 0" 'tlania-module-sync --check >/dev/null'
 check "module files root-owned and not writable by the web user" '[ "$(stat -c "%U:%G %a" /var/www/html/modules/meet/index.php)" = "root:root 644" ]'
 
-# user data in meet.db (the module creates it as the web user)
+# datos de usuario en meet.db (el módulo lo crea como el usuario web)
 runuser -u asterisk -- sqlite3 "$MEETDB" "CREATE TABLE IF NOT EXISTS lifecycle_probe (id INTEGER PRIMARY KEY, v TEXT); INSERT OR REPLACE INTO lifecycle_probe VALUES (1, 'user data');"
 check "seeded a row in meet.db" 'seeded'
 
@@ -92,8 +92,8 @@ check "purge: record and request gone" '[ -z "$(ls "$STATE" | grep "^$P\.")" ]'
 check "purge: menu rows gone" '[ "$(menu extras)" = 0 ] && [ "$(menu meet)" = 0 ]'
 check "purge: nothing of the package left on disk" '[ ! -e /var/www/html/modules/meet ] && [ ! -e /usr/share/tlania/module_installer/$P ]'
 
-# root-safety (1): meet.db lives in a directory the web user owns; a planted link named
-# meet.db must be removed as a name, never followed by root on purge
+# seguridad de root: meet.db reside en un directorio propiedad del usuario web; un enlace plantado con el nombre
+# meet.db debe eliminarse como nombre, nunca seguirse como root al purgar
 dpkg -i "$deb" > "$T/out" 2>&1
 install -m 0600 /dev/null "$T/victim"; echo keep > "$T/victim"
 runuser -u asterisk -- rm -f "$MEETDB"; ln -s "$T/victim" "$MEETDB"; chown -h asterisk:asterisk "$MEETDB"
