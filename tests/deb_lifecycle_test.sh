@@ -72,7 +72,7 @@ dpkg -r $P > "$T/out" 2>&1; rc=$?
 check "remove: dpkg succeeds" '[ "$rc" = 0 ]'
 check "remove: the pass logged removed" 'lastlog | grep -q "$P removed ok"'
 check "remove: menu rows gone" '[ "$(menu extras)" = 0 ] && [ "$(menu meet)" = 0 ]'
-check "remove: meet.db and its data kept (D40)" 'seeded'
+check "remove: meet.db and its data kept" 'seeded'
 check "remove: record kept with state removed" '[ -e "$STATE/$P.version" ] && [ -e "$STATE/$P.removed" ]'
 
 dpkg -i "$deb" > "$T/out" 2>&1; rc=$?
