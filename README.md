@@ -5,7 +5,7 @@
 <h1 align="center">Extras de Tlania</h1>
 
 <p align="center">
-  <strong>Complementos de la central, empezando por las videoconferencias.</strong><br>
+  <strong>Paquete de transición: retira Tlania Meet de la consola web.</strong><br>
   Parte de <strong>Tlania</strong> · Basado en <strong>Issabel 5</strong> · Software libre<br>
   <strong>Versión 0.1.0-alpha.3 (alfa)</strong>
 </p>
@@ -21,35 +21,26 @@
 
 ## ¿Qué es?
 
-**Extras** agrega funciones complementarias a la consola web. Hoy incluye **Tlania Meet**:
-videoconferencias que se crean con un clic y se abren dentro de la propia consola.
+**Extras** agregaba funciones complementarias a la consola web; su único módulo era
+**Tlania Meet** (videoconferencias). Tlania Meet se retiró de esta versión: abría las salas en
+servidores públicos de terceros, fuera del control de la central (falla EXT-001).
 
-## ¿Qué permite hacer?
+## ¿Qué hace ahora?
 
-- **Crear una sala** de videoconferencia y entrar desde la consola web.
-- **Invitar por correo** a participantes internos o externos.
-- **Plantilla de invitación** editable por el administrador.
+Este paquete ya no instala ningún módulo. Al actualizar una central que tenía Tlania Meet:
 
-## Servicio externo
+- **Quita el menú** Extras → Tlania Meet de la consola web.
+- **Borra los archivos** del módulo (`/var/www/html/modules/meet`).
+- **Conserva los datos** (`/var/www/db/meet.db`) hasta que se purga el paquete.
 
-Las salas se alojan en **https://issabel.video** (basado en [MiroTalk](https://sfu.mirotalk.com/)),
-un servicio de terceros que Tlania no instala ni controla. Sin acceso a Internet, o si el
-servicio deja de estar disponible, no se pueden abrir salas. Cualquiera que conozca el enlace
-de una sala puede entrar.
-
-## Dentro de Tlania
-
-Aparece en el menú Extras → Tlania Meet de la consola web.
-
-Como todo Tlania, habla español de México de serie: los mensajes de voz que escuchan quienes
-llaman los pone **Tania**, la mascota del proyecto (ver [tlania-sounds-es-mx](https://github.com/tlaniapbx/tlania-sounds-es-mx)).
+Una instalación nueva de Tlania no lo instala. Se puede quitar sin riesgo
+(`apt purge tlania-extras`).
 
 ## Cómo obtenerlo
 
-Viene incluido en Tlania. Se instala con la **imagen de instalación (ISO)** o con la
-**instalación por red** sobre un Debian 13 recién instalado; las instrucciones, descargas y el
-manual del usuario están en [tlania-distro](https://github.com/tlaniapbx/tlania-distro). Una vez instalado se administra desde el
-navegador y se mantiene al día con las actualizaciones del sistema.
+Las centrales que ya lo tenían reciben esta versión con las actualizaciones del sistema; no hace
+falta hacer nada más. Las instrucciones, descargas y el manual del usuario de Tlania están en
+[tlania-distro](https://github.com/tlaniapbx/tlania-distro).
 
 ## Sobre qué funciona
 

@@ -1,18 +1,18 @@
 # Componentes de terceros
 
 Código escrito por otros e incluido (vendorizado) en este repositorio. Cada componente conserva su
-propia licencia; la autoridad es el archivo de licencia o la cabecera que se nombra aquí. Las
-versiones y las licencias se leen de los propios archivos; «not stated» significa que el archivo
-incluido no la declara.
+propia licencia; la autoridad es el archivo de licencia o la cabecera que se nombra aquí.
 
-| Componente | Versión | Licencia | Path |
-|---|---|---|---|
-| jQuery TE (Fatih Koca) | 1.4.0 (parche de Issabel) | JS: GPL-2.0-or-later (cabecera); CSS: MIT (cabecera) | `modules/meet/themes/default/js/jquery-te-1.4.0.min.js`, `modules/meet/themes/default/css/jquery-te-1.4.0.css` |
+Este repositorio ya no incluye código de terceros: la única copia, jQuery TE 1.4.0 (Fatih Koca;
+JS GPL-2.0-or-later, CSS MIT), era parte del módulo Tlania Meet y se eliminó con él
+(`modules/meet/themes/default/js/jquery-te-1.4.0.min.js`, `modules/meet/themes/default/css/jquery-te-1.4.0.css`;
+falla EXT-001).
 
 ## Notas
 
-- **jQuery TE (JS) es GPL-2.0-or-later** (aviso propio), mientras que la etiqueta `Files: *` de este repositorio es GPL-2.0-only. Las licencias son compatibles, pero las etiquetas a nivel de repositorio no coinciden: pendiente de revisión legal. Las modificaciones de Issabel y de Tlania se conservan tal como se hicieron; `css/jquery-te.png` no tiene aviso.
-- **Imágenes:** los iconos de la interfaz y las capturas de la ayuda son material heredado de Issabel/Elastix sin aviso por archivo; su licencia es NOASSERTION (`media-inventory.csv` en tlania-distro) y `REUSE.toml` las asigna a `LicenseRef-Tlania-Unresolved`.
+- **Imágenes:** las imágenes de `docs/images/` no tienen aviso por archivo; su licencia es
+  NOASSERTION (`media-inventory.csv` en tlania-distro) y `REUSE.toml` las asigna a
+  `LicenseRef-Tlania-Unresolved`.
 
 ## Verificación cruzada
 

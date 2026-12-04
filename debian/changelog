@@ -1,3 +1,16 @@
+tlania-extras (5.0.0.11) trixie; urgency=medium
+
+  * Remove the Tlania Meet module from this release (EXT-001): it opened
+    its rooms on public third-party servers. The package becomes a
+    transitional package that ships only module.conf, whose menu_obsolete
+    (and menu_remove) "meet extras" makes the tlania-framework module pass
+    delete the Extras > Tlania Meet menu on upgrade. dpkg deletes the old
+    files under /var/www/html/modules/meet; meet.db is kept until purge.
+  * Drop menu.xml, the vendored jQuery TE copy and the Meet tests; new
+    tests/no_meet_test.sh.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Fri, 04 Dec 2026 13:15:51 -0600
+
 tlania-extras (5.0.0.10) trixie; urgency=medium
 
   * Rebuild for Tlania 0.1.0 alpha.4: license metadata, comment and documentation

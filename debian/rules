@@ -1,5 +1,6 @@
 #!/usr/bin/make -f
-# tlania-extras: archivos PHP del módulo y su manifiesto de menú; no hay nada que compilar. Las pruebas del
+# tlania-extras: paquete de transición sin módulo (Tlania Meet se retiró, EXT-001); solo instala
+# module.conf, que retira los menús anteriores. No hay nada que compilar. Las pruebas del
 # repositorio se ejecutan en CI (.github/ci/deb13.sh), nunca durante la construcción del paquete.
 
 PKG := debian/tlania-extras
@@ -10,6 +11,6 @@ PKG := debian/tlania-extras
 override_dh_auto_build override_dh_auto_test:
 	:
 
-# dh_fixperms conserva bits de ejecución sobrantes fuera de /usr/share: menu.xml y las plantillas son datos
+# module.conf es un dato, nunca un ejecutable
 execute_after_dh_fixperms:
-	find $(PKG)/var/www/html/modules $(PKG)/usr/share/tlania/module_installer -type f -exec chmod 0644 {} +
+	find $(PKG)/usr/share/tlania/module_installer -type f -exec chmod 0644 {} +
