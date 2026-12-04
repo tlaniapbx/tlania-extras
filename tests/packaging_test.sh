@@ -19,38 +19,23 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
 # shellcheck disable=SC2016,SC2317,SC2034  # check() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
-# .deb construido de tlania-extras más verificaciones estáticas de las fuentes del módulo.
-# Las verificaciones del paquete leen el propio paquete con dpkg-deb (sin analizar el spec). Paquetes:
-# $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh). Falla, nunca omite, cuando no está definido.
+# .deb construido de tlania-extras, paquete de transición: Tlania Meet se retiró (EXT-001) y el paquete
+# solo instala module.conf, que retira los menús anteriores al actualizar. Las verificaciones leen el
+# propio paquete con dpkg-deb. Paquetes: $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh).
+# Falla, nunca omite, cuando no está definido.
 # Uso: TLANIA_DEB_DIR=<directorio con el .deb> bash tests/packaging_test.sh
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd)
-MEET=$top/modules/meet
 pass=0; fail=0
 ok()  { pass=$((pass + 1)); echo "PASS: $*"; }
 bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
 check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 finish() { echo "tests: pass=$pass fail=$fail"; [ "$fail" -eq 0 ]; exit $?; }
 
-# --- fuentes del módulo (independientes del paquete) ----------------------------------------------
-sql_interp() { grep -rEq "VALUES \\('[^?]*\\\$" --include=*.php "$top/modules"; }
-csrf_forms() { grep -c "name='meet_csrf'" "$MEET/themes/default/new.tpl"; }
-mail_escaped() { grep -Fq "{\$emailcontent|escape:'html'}" "$MEET/themes/default/new.tpl"; }
-check "menu.xml: well-formed" 'php -r "exit(simplexml_load_file(\$argv[1]) === false ? 1 : 0);" "$top/menu.xml"'
-check "module: no PHPMailer" '! grep -rEiq "phpmailer/|new PHPMailer" "$top/modules"'
-check "module: no shell execution (exec, system, passthru, shell_exec, popen)" \
-    '! grep -rEq "(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(" --include=*.php "$top/modules"'
-check "module: no backtick operator" '! grep -rq "\`" --include=*.php "$top/modules"'
-check "module: no undefined FailedEventUpdateException" '! grep -rq FailedEventUpdateException "$top/modules"'
-check "module: no rand() for room ids" '! grep -rEq "(^|[^_a-z])rand\(" --include=*.php "$top/modules"'
-check "module: no SQL built by string interpolation" '! sql_interp'
-check "template: iframe src escaped" 'grep -Fq "src=\"https://issabel.video/{\$roomid|escape:" "$MEET/themes/default/new.tpl"'
-check "template: CSRF field in every form" '[ "$(csrf_forms)" -eq 3 ]'
-check "template: email content escaped in the textarea" 'mail_escaped'
 check "no setup/installer.php (installer=none)" '[ ! -e "$top/setup/installer.php" ]'
 while IFS= read -r f; do
     check "php -l ${f#"$top"/}" 'php -l "$f"'
-done < <(find "$top/modules" "$top/tests" -name '*.php' -o -name '*.lang' | sort)
+done < <(find "$top/tests" -name '*.php' | sort)
 
 # --- el paquete construido -------------------------------------------------------------------------
 P=tlania-extras
@@ -67,30 +52,33 @@ inst=/usr/share/tlania/module_installer/$P
 
 # campos de control
 check "version continues the RPM line (5.0.0-6 -> 5.0.0.7 or later)" 'dpkg --compare-versions "$ver" ge 5.0.0.7'
+check "version newer than the last one with Meet (5.0.0.10), so upgrades receive it" 'dpkg --compare-versions "$ver" gt 5.0.0.10'
 check "changelog distribution trixie" '[ "$(dpkg-parsechangelog -l "$top/debian/changelog" -S Distribution)" = trixie ]'
 check "source format 3.0 (native)" '[ "$(cat "$top/debian/source/format")" = "3.0 (native)" ]'
 check "Architecture: all" '[ "$(field Architecture)" = all ]'
-check "Section: web" '[ "$(field Section)" = web ]'
+check "Section: oldlibs (transitional package)" '[ "$(field Section)" = oldlibs ]'
+check "Description: transitional package" 'field Description | head -1 | grep -q "^transitional package"'
 dep=$(field Depends)
-for p in tlania-framework tlania-config-helpers php8.4-sqlite3; do
-    check "Depends names $p" 'tr "," "\n" <<< "$dep" | grep -qE "^ *$p( |\$)"'
-done
-check "Depends: tlania-framework (>= 5.0.0.31) (corrected module trigger)" 'grep -q "tlania-framework (>= 5.0.0.31)" <<< "$dep"'
-check "Recommends: postfix (invitations through sendmail)" 'tr "," "\n" <<< "$(field Recommends)" | grep -qE "^ *postfix\$"'
-check "Recommends: php8.4-mbstring (RFC 2047 headers)" 'tr "," "\n" <<< "$(field Recommends)" | grep -qE "^ *php8.4-mbstring\$"'
+check "Depends: tlania-framework (>= 5.0.0.31) (module trigger that applies menu_obsolete)" 'grep -q "tlania-framework (>= 5.0.0.31)" <<< "$dep"'
+check "Depends names only tlania-framework" '[ "$(tr "," "\n" <<< "$dep" | grep -c .)" = 1 ]'
+check "no Recommends (no module that sends mail)" '[ -z "$(field Recommends)" ]'
 
-# contenido
-check "installer directory without version: menu.xml and module.conf" 'has "$inst/menu.xml" && has "$inst/module.conf"'
-check "module files under /var/www/html/modules/meet" 'has /var/www/html/modules/meet/index.php'
-check "package owns nothing else under /var/www/html" '! awk "{print \$3}" "$T/list" | grep -E "^/var/www/html/" | grep -vqE "^/var/www/html/(modules/?|modules/meet(/.*)?)?\$"'
+# contenido: solo module.conf
+check "installer directory holds module.conf" 'has "$inst/module.conf"'
+check "no menu.xml (no menu is registered)" '! has "$inst/menu.xml"'
+check "nothing under /var/www (no modules/meet)" '! awk "{print \$3}" "$T/list" | grep -qE "^/var/www(/|\$)"'
+check "every file is module.conf or documentation" \
+    '! awk "\$1 ~ /^-/ {print \$3}" "$T/list" | grep -vxE "$inst/module.conf|/usr/share/doc/$P/.*" | grep -q .'
+check "no file references the public servers (issabel.video, MiroTalk)" \
+    '! dpkg-deb --fsys-tarfile "$deb" | tar -xO | grep -aqiE "issabel\.video|mirotalk"'
 modconf=$(dpkg-deb --fsys-tarfile "$deb" | tar -xO ".$inst/module.conf")
-check "module.conf: menu_remove=extras" 'grep -qx "menu_remove=extras" <<< "$modconf"'
+check "module.conf: menu_obsolete=meet extras (removes the menu on upgrade)" 'grep -qx "menu_obsolete=meet extras" <<< "$modconf"'
+check "module.conf: menu_remove=meet extras" 'grep -qx "menu_remove=meet extras" <<< "$modconf"'
 check "module.conf: installer=none" 'grep -qx "installer=none" <<< "$modconf"'
-check "module.conf: no database (meet.db is created by the module)" 'grep -qx "db=" <<< "$modconf"'
-check "R9: nothing under /usr/local, /tftpboot or /etc/init.d" '! awk "{print \$3}" "$T/list" | grep -qE "^/(usr/local|tftpboot|etc/init\.d)(/|$)"'
+check "module.conf: no database" 'grep -qx "db=" <<< "$modconf"'
 check "R7: every file root:root in the archive" '! awk "\$2 != \"root/root\"" "$T/list" | grep -q .'
 check "no world-writable file" '! awk "\$1 ~ /^-.......w/" "$T/list" | grep -q .'
-check "no executable file (menu.xml and templates are data)" '! awk "\$1 ~ /^-..x/" "$T/list" | grep -q .'
+check "no executable file (module.conf is data)" '! awk "\$1 ~ /^-..x/" "$T/list" | grep -q .'
 check "no conffiles" '[ ! -s "$T/ctl/conffiles" ]'
 check "no triggers file (a module never declares interest, R5)" '[ ! -e "$T/ctl/triggers" ]'
 
@@ -104,6 +92,6 @@ for s in preinst postinst prerm postrm; do
 done
 check "postrm purge files the purge request and activates the trigger" \
     'grep -q "$P.purge" "$T/ctl/postrm" && grep -q "dpkg-trigger --no-await /usr/share/tlania/module_installer" "$T/ctl/postrm"'
-check "postrm purge deletes meet.db (created by the module outside db.info)" 'grep -q "rm -f /var/www/db/meet.db" "$T/ctl/postrm"'
+check "postrm purge deletes meet.db (left by the retired Meet module)" 'grep -q "rm -f /var/www/db/meet.db" "$T/ctl/postrm"'
 check "postrm handles every case of \$1 (R4)" 'grep -qE "remove\|upgrade\|failed-upgrade\|abort-install\|abort-upgrade\|disappear\)" "$T/ctl/postrm"'
 finish

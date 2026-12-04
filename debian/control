@@ -10,19 +10,15 @@ Vcs-Browser: https://github.com/tlaniapbx/tlania-extras
 Vcs-Git: https://github.com/tlaniapbx/tlania-extras.git -b debian13
 
 Package: tlania-extras
+Section: oldlibs
 Architecture: all
 Depends: ${misc:Depends},
-         php8.4-sqlite3,
-         tlania-config-helpers (>= 5.0.0.10),
          tlania-framework (>= 5.0.0.31)
-Recommends: php8.4-mbstring,
-            postfix
-Description: Meet video conference module of the Tlania web interface
- Adds the Extras menu with Tlania Meet to the Tlania web interface: an
- administrator or user creates a video conference room, sends the
- invitations by email and joins the room inside the interface.
+Description: transitional package: removes the retired Tlania Meet module
+ Tlania Meet opened its video conference rooms on public third-party
+ servers and was removed from this release of Tlania. This version
+ installs no module: on upgrade it removes the module files and the
+ Extras > Tlania Meet menu from the Tlania web interface.
  .
- The rooms are hosted on the third-party service https://issabel.video,
- which this package neither installs nor controls; the invitations leave
- through the local sendmail command (postfix is recommended). The module
- keeps its rooms and the invitation counters in /var/www/db/meet.db.
+ The data the module kept in /var/www/db/meet.db is preserved until the
+ package is purged. This package can be safely removed.

@@ -1,7 +1,8 @@
 #!/bin/sh
-# postrm de tlania-extras. remove y upgrade conservan todas las bases de datos y archivos
-# (el procesamiento de módulos del framework retira los menús al remover). purge solicita al procesamiento de módulos del framework
-# concluir el registro del módulo y elimina meet.db, la base de datos que el módulo Meet crea en
+# postrm de tlania-extras, paquete de transición: Tlania Meet se retiró (EXT-001) y el paquete ya no
+# instala el módulo. remove y upgrade conservan todas las bases de datos y archivos (el procesamiento de
+# módulos del framework retira los menús). purge solicita al procesamiento de módulos del framework
+# concluir el registro del módulo y elimina meet.db, la base de datos que el módulo Meet creaba en
 # tiempo de ejecución (ningún db.info la declara). No se asume que haya nada más instalado aquí.
 set -e
 
