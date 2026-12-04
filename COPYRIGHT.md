@@ -14,15 +14,17 @@ archivos originales, nunca para código de origen externo (*upstream*).
 
 | Componente | Titular | Base |
 |---|---|---|
-| Código original de los módulos y archivos de instalación (`modules/`, `setup/`) | Palosanto Solutions S.A. (herencia de Elastix); Issabel Foundation and contributors | Avisos originales conservados sin cambios en las cabeceras de los archivos: 2006 (Palosanto Solutions S.A.), 2017 y 2019 (Issabel Foundation) |
-| Modificaciones de Tlania | Evert Daniel Romero Garrido <tlaniapbx@gmail.com> | Líneas `Modifications Copyright (C) 2026`, añadidas solo a los 4 archivos con cambios verificados de Tlania (el módulo Meet (`modules/meet`)) |
-| Empaquetado de Debian, CI, pruebas y documentación (`debian/`, `.github/`, `tests/`, `docs/`) | Evert Daniel Romero Garrido <tlaniapbx@gmail.com> | Escritos para Tlania (historial de git); licencia pendiente de decisión del propietario |
-| Imágenes de la interfaz y capturas de la ayuda | Issabel Foundation and contributors (herencia); origen por archivo sin verificar | `media-inventory.csv` en tlania-distro; NOASSERTION |
+| Empaquetado de Debian, CI, pruebas y documentación (`debian/`, `.github/`, `tests/`, `docs/`, `module.conf`) | Evert Daniel Romero Garrido <tlaniapbx@gmail.com> | Escritos para Tlania (historial de git); los que llevan etiqueta SPDX son GPL-2.0-or-later y el resto queda pendiente de decisión del propietario |
+
+El código heredado de Issabel (el módulo Meet, `modules/meet`, con sus avisos de Palosanto Solutions
+S.A. e Issabel Foundation) se eliminó del repositorio al retirar Tlania Meet de esta versión (falla
+EXT-001); su historial conserva esos avisos sin cambios. `tlania-extras` es ahora un paquete de
+transición que solo retira el menú y los datos de ese módulo.
 
 ## Original y trabajo de Tlania
 
-- Los archivos con encabezado de Elastix/Issabel lo conservan sin cambios. 18 archivos llevan el aviso «subject to the General Public License (GPL) Version 2» (sin cláusula de versión posterior); el texto de ese aviso determina el identificador (`GPL-2.0-only`).
-- Los archivos modificados para Tlania llevan además el bloque de modificación de Tlania y las etiquetas SPDX añadidas por `tools/license-audit`.
+- El repositorio ya no incluye archivos con encabezado de Elastix/Issabel: todos eran parte del módulo Meet, que se eliminó (EXT-001).
+- Los archivos escritos para Tlania llevan su etiqueta SPDX en la cabecera o en un archivo `.license`; los demás se anotan en `REUSE.toml`.
 - `LICENSE` es el texto de la GPL versión 2 (junio de 1991).
 - Los avisos de copyright, los autores, los titulares y los avisos de licencia originales se conservan sin cambios; no se quitó ni se reemplazó ninguno.
 - El crédito de Tlania se añade solo para modificaciones verificadas o archivos originales, nunca para código heredado.
@@ -31,11 +33,8 @@ archivos originales, nunca para código de origen externo (*upstream*).
 
 ## Componentes de terceros incluidos
 
-Cada uno conserva su propio copyright y licencia (ver `THIRD_PARTY.md`).
-
-| Componente | Titular | Licencia | Ruta |
-|---|---|---|---|
-| jQuery TE 1.4.0 | Fatih Koca | JS GPL-2.0-or-later (aviso propio); CSS MIT (aviso propio) | `modules/meet/themes/default/js/jquery-te-1.4.0.min.js; css/jquery-te-1.4.0.css` |
+Ninguno. La única copia de terceros, jQuery TE 1.4.0, era parte del módulo Meet y se eliminó con él
+(ver `THIRD_PARTY.md`); por eso el repositorio ya no incluye el texto de la licencia MIT.
 
 ## Archivos sin licencia determinada
 
