@@ -2,6 +2,4 @@
 shellcheck      # tests/packaging_test.sh (maintainer scripts)
 php8.4-cli      # php -l and the PHP tests
 php8.4-xml      # simplexml in the menu.xml check
-php8.4-sqlite3  # tests/meet_test.php (meet.db through PDO)
-php8.4-mbstring # tests/meet_test.php (framework libraries)
 sqlite3         # tests/deb_lifecycle_test.sh (menu rows)
