@@ -30,6 +30,7 @@ SPDX-License-Identifier = "GPL-2.0-only"
 # --- UL-058, decisión del propietario D-B (2026-12-04): historial solo de Tlania; no existe repositorio de origen
 # con el que compararlo: son archivos creados por Tlania (empaquetado, CI y documentación). Licencia del
 # repositorio y titular de Tlania. Registro: tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
+# module.conf y las pruebas no se anotan aquí: llevan su propia cabecera SPDX (GPL-2.0-or-later, titular Tlania).
 [[annotations]]
 path = [
   ".github/ci/asroot",
@@ -40,6 +41,8 @@ path = [
   ".gitignore",
   ".gitleaks.toml",
   "CONTRIBUTING.md",
+  "COPYRIGHT.md",
+  "docs/legal/PROVENANCE.md",
   "NOTICE",
   "SECURITY.md",
   "THIRD_PARTY.md",
