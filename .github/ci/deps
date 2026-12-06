@@ -1,5 +1,5 @@
-# packages the tests need
-shellcheck      # tests/packaging_test.sh (maintainer scripts)
-php8.4-cli      # php -l and the PHP tests
-php8.4-xml      # simplexml in the menu.xml check
-sqlite3         # tests/deb_lifecycle_test.sh (menu rows)
+# paquetes que necesitan las pruebas
+shellcheck      # tests/packaging_test.sh (scripts del mantenedor)
+php8.4-cli      # php -l y las pruebas en PHP
+php8.4-xml      # simplexml en la revisión de menu.xml
+sqlite3         # tests/deb_lifecycle_test.sh (filas del menú)
