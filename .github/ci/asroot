@@ -1,1 +1,1 @@
-tests/deb_lifecycle_test.sh   # menu rows after the module pass, remove/reinstall/purge with dpkg
+tests/deb_lifecycle_test.sh   # filas del menú tras pasar el módulo; remoción, reinstalación y purga con dpkg
