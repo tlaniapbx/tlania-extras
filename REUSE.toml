@@ -7,56 +7,8 @@ version = 1
 # assigned to a file only because of a repository-level label (NOTICE, README, debian/copyright).
 
 # media: no license evidence per file (MEDIA-LICENSE-COMPLIANCE.md; never assigned automatically)
-[[annotations]]
-path = [
-  "docs/images/cenefa-greca-escalonada-01.webp",
-  "docs/images/tlania-logo.webp",
-]
-precedence = "closest"
-SPDX-FileCopyrightText = "NOASSERTION"
-SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
-
 # no license statement in the file (S19: no header, no license assigned)
-[[annotations]]
-path = [
-  ".github/ci/asroot",
-  ".github/ci/deb13.sh",
-  ".github/ci/deps",
-  ".github/ci/siblings",
-  ".github/workflows/deb13.yml",
-  ".gitignore",
-  ".gitleaks.toml",
-  "CONTRIBUTING.md",
-  "SECURITY.md",
-  "THIRD_PARTY.md",
-  "debian/changelog",
-  "debian/control",
-  "debian/copyright",
-  "debian/rules",
-  "debian/source/format",
-  "debian/tlania-extras.install",
-  "debian/tlania-extras.postrm",
-  "module.conf",
-  "tests/deb_lifecycle_test.sh",
-  "tests/deb_relations_test.sh",
-  "tests/no_external_endpoints_test.sh",
-  "tests/no_issabel/no_issabel_check.py",
-  "tests/no_issabel_test.sh",
-  "tests/packaging_test.sh",
-]
-precedence = "closest"
-SPDX-FileCopyrightText = "NOASSERTION"
-SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
-
 # no license statement in the file (S19: no header, no license assigned)
-[[annotations]]
-path = [
-  "NOTICE",
-  "tests/no_issabel/keep.txt",
-]
-precedence = "closest"
-SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
-
 # own notice: 'subject to the General Public License (GPL) Version 2' with no later-version clause (S19); non-standard wording pending legal review
 [[annotations]]
 path = [
@@ -74,3 +26,47 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "NOASSERTION"
 SPDX-License-Identifier = "GPL-2.0-only"
+
+# --- UL-058, decisión del propietario D-B (2026-12-04): historial solo de Tlania; no existe repositorio de origen
+# con el que compararlo: son archivos creados por Tlania (empaquetado, CI y documentación). Licencia del
+# repositorio y titular de Tlania. Registro: tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
+# module.conf y las pruebas no se anotan aquí: llevan su propia cabecera SPDX (GPL-2.0-or-later, titular Tlania).
+[[annotations]]
+path = [
+  ".github/ci/asroot",
+  ".github/ci/deb13.sh",
+  ".github/ci/deps",
+  ".github/ci/siblings",
+  ".github/workflows/deb13.yml",
+  ".gitignore",
+  ".gitleaks.toml",
+  "CONTRIBUTING.md",
+  "COPYRIGHT.md",
+  "docs/legal/PROVENANCE.md",
+  "NOTICE",
+  "SECURITY.md",
+  "THIRD_PARTY.md",
+  "debian/changelog",
+  "debian/control",
+  "debian/copyright",
+  "debian/rules",
+  "debian/source/format",
+  "debian/tlania-extras.install",
+  "debian/tlania-extras.postrm",
+  "tests/no_issabel/keep.txt",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# --- UL-058, decisión del propietario D-D (2026-12-04): logotipo y arte de grecas de Tlania (MED-01). Registro:
+# tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = [
+  "docs/images/greca_escalonada_piramide.png",
+  "docs/images/logo-horizontal-640.png",
+  "docs/images/logo-horizontal-fondo-oscuro-640.png",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
